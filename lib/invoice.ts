@@ -14,18 +14,19 @@ export function invoiceNumber(id: string): string {
   for (const char of id) hash = BigInt.asUintN(64, (hash ^ BigInt(char.codePointAt(0)!)) * BigInt("1099511628211"));
   return `INV-${hash.toString().padStart(4, "0")}`;
 }
-export function buildInvoice(deal: Deal, issuedOn = todayInLagos()) {
+/** issuedOn: when the invoice went out. today: for the Overdue status (defaults to issuedOn). */
+export function buildInvoice(deal: Deal, issuedOn = todayInLagos(), today = issuedOn) {
   const validDate = (value?: string | null) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : null;
   const terms = deal.analysis?.payment_terms_text;
   const net = terms?.match(/\bnet\s+(\d{1,3})\b|\bwithin\s+(\d{1,3})\s+days?\s+(?:of|after|from)\s+(?:the\s+)?invoice\b/i);
   const dueOn = validDate(deal.paymentDueOn) || validDate(deal.analysis?.payment_due_date) || addDays(issuedOn, net ? Number(net[1] || net[2]) : 7);
   const fee = deal.fee;
   const paid = deal.payments.reduce((sum, payment) => sum + Math.max(0, payment.amount), 0);
-  const upfront = Math.max(0, deal.analysis?.upfront_amount ?? 0);
+  const upfront = Math.max(0, deal.upfrontAmount ?? deal.analysis?.upfront_amount ?? 0);
   // Recorded receipts may include the agreed upfront. Never subtract both.
   const deduction = Math.max(paid, upfront);
   const balance = fee === null ? null : Math.max(0, fee - deduction);
-  const status = fee === null ? "Fee needed" : paid >= fee ? "Paid" : dueOn < issuedOn ? "Overdue" : "Awaiting payment";
+  const status = fee === null ? "Fee needed" : paid >= fee ? "Paid" : dueOn < today ? "Overdue" : "Awaiting payment";
   return { number: invoiceNumber(deal.id), issuedOn, dueOn, from: SAMPLE_PROFILE,
     brand: deal.brand, contact: deal.analysis?.contact_name, email: "brandEmail" in deal && typeof deal.brandEmail === "string" ? deal.brandEmail : null, phone: "brandWhatsApp" in deal && typeof deal.brandWhatsApp === "string" ? deal.brandWhatsApp : null,
     items: [{ description: deal.deliverables.map(d => d.task).join("; ") || "Creator campaign", amount: fee }],

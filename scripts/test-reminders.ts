@@ -4,7 +4,7 @@ import { buildInvoice } from "../lib/invoice";
 import { getSampleDeals } from "../lib/sample-deals";
 import { addDays, todayInLagos } from "../lib/dates";
 import { getToday, setDemoDate, isISODate } from "../lib/demo-date";
-import { mockReminder } from "../lib/ai/reminder-mock";
+import { longDate, mockReminder } from "../lib/ai/reminder-mock";
 import { SAMPLE_ALERTS } from "../lib/ai/match-alert-mock";
 import { matchAlert, creditedAmounts } from "../lib/match-alert";
 import { markDealPaid } from "../lib/payment-actions";
@@ -37,7 +37,9 @@ async function main() {
 
     const memory = new Map<string, string>();
     const storage = { getItem: (key: string) => memory.get(key) ?? null, setItem: (key: string, value: string) => { memory.set(key, value); }, removeItem: (key: string) => { memory.delete(key); } };
-    Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: storage } });
+    const sessionMemory = new Map<string, string>();
+    const sessionStorage = { getItem: (key: string) => sessionMemory.get(key) ?? null, setItem: (key: string, value: string) => { sessionMemory.set(key, value); }, removeItem: (key: string) => { sessionMemory.delete(key); } };
+    Object.defineProperty(globalThis, "window", { configurable: true, value: { localStorage: storage, sessionStorage } });
     assert.equal(getToday(), todayInLagos());
     assert.equal(setDemoDate("2026-12-29"), true);
     assert.equal(getToday(), "2026-12-29");
@@ -82,7 +84,7 @@ async function main() {
     const stages = ["upcoming", "due_today", "late_3", "late_7", "late_14"] as const;
     for (const stage of stages) for (const tone of ["professional", "friendly", "firm", "pidgin"] as const) {
       const message = mockReminder({ ...payload, stage, tone });
-      assert.ok(message.includes(invoice.number) && message.includes("120,000") && message.includes(invoice.dueOn));
+      assert.ok(message.includes(invoice.number) && message.includes("120,000") && message.includes(longDate(invoice.dueOn)));
       assert.ok(!message.includes("\u2014"));
       assert.ok(message.split(/\s+/).length < 90);
     }
@@ -93,9 +95,16 @@ async function main() {
     assert.equal((await reminderPOST(request({ ...payload, invoice: { ...payload.invoice, balance: -1 } }))).status, 400);
     assert.equal((await reminderPOST(request({ ...payload, invoice: { ...payload.invoice, dueOn: "2026-02-30" } }))).status, 400);
     assert.equal((await reminderPOST(new Request("http://localhost:3200/api/reminder", { method: "POST", body: "{" }))).status, 400);
+    // Live mode with no API key fails cleanly before any network call.
+    const keys = { o: process.env.OPENROUTER_API_KEY, g: process.env.GEMINI_API_KEY, p: process.env.AI_PROVIDER };
+    delete process.env.OPENROUTER_API_KEY; delete process.env.GEMINI_API_KEY; process.env.AI_PROVIDER = "openrouter";
     process.env.AI_MOCK = "false";
-    assert.equal((await reminderPOST(request(payload))).status, 503);
+    assert.equal((await reminderPOST(request(payload))).status, 502);
+    assert.equal((await matchPOST(request({ text: SAMPLE_ALERTS.matching, invoices: open }))).status, 502);
     process.env.AI_MOCK = "true";
+    if (keys.o !== undefined) process.env.OPENROUTER_API_KEY = keys.o;
+    if (keys.g !== undefined) process.env.GEMINI_API_KEY = keys.g;
+    if (keys.p !== undefined) process.env.AI_PROVIDER = keys.p; else delete process.env.AI_PROVIDER;
     const matched = await matchPOST(request({ text: SAMPLE_ALERTS.matching, invoices: open }));
     assert.equal(matched.status, 200);
     assert.equal((await matched.json()).amount, 120000);
@@ -103,7 +112,7 @@ async function main() {
     assert.equal((await matchPOST(request({ text: SAMPLE_ALERTS.matching, invoices: [{ ...open[0], balance: "120000" }] }))).status, 400);
     assert.equal((await matchPOST(request({ text: "", invoices: open }))).status, 400);
     assert.equal(networkCalls, 0);
-    console.log("PASS: 20 mock reminder variants, API validation, mock-only guard and alert route. Zero network calls.");
+    console.log("PASS: 20 mock reminder variants, API validation, no-key live mode fails without network, alert route. Zero network calls.");
   } finally {
     globalThis.fetch = originalFetch;
     if (previousMock === undefined) delete process.env.AI_MOCK; else process.env.AI_MOCK = previousMock;

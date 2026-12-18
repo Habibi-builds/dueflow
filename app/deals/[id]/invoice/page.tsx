@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getSampleDeals, type Deal } from "@/lib/sample-deals";
 import { loadUserDeals, mergeDeals } from "@/lib/store";
-import { todayInLagos } from "@/lib/dates";
+import { realTodayInLagos } from "@/lib/clock";
+import { formatWhatsApp } from "@/lib/contact";
+import { getToday } from "@/lib/demo-date";
 import { buildInvoice, invoiceMoney, invoiceText } from "@/lib/invoice";
 
 const label = "text-[13px] font-semibold uppercase tracking-[.6px] text-[#6b7280]";
@@ -14,12 +16,15 @@ const date = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric",
 export default function InvoicePage({ params }: { params: { id: string } }) {
   const [deal, setDeal] = useState<Deal | null | undefined>(undefined);
   const [feedback, setFeedback] = useState("");
+  const [today, setToday] = useState("");
   useEffect(() => {
-    setDeal(mergeDeals(getSampleDeals(todayInLagos()), loadUserDeals()).find(d => d.id === params.id) ?? null);
+    // Sample deals are dated from the real day; "today" may be the pretend date.
+    setDeal(mergeDeals(getSampleDeals(realTodayInLagos()), loadUserDeals()).find(d => d.id === params.id) ?? null);
+    setToday(getToday());
   }, [params.id]);
   if (deal === undefined) return <p className="p-6 text-sm" role="status">Loading invoice...</p>;
   if (!deal) return <div className="p-6"><h1 className="text-[28px] font-bold">We could not find this deal</h1><p className="my-3 text-sm text-[#6b7280]">It may be saved in another browser. Your other deals are still here.</p><Link className={button} href="/">Back to deals</Link></div>;
-  const invoice = buildInvoice(deal);
+  const invoice = buildInvoice(deal, deal.invoicedOn ?? today, today);
   const pill = invoice.status === "Paid" ? "bg-[#dcfce7] text-[#166534]" : invoice.status === "Overdue" ? "bg-[#fee2e2] text-[#b91c1c]" : "bg-[#fef3c7] text-[#92400e]";
   async function copy() {
     try { await navigator.clipboard.writeText(invoiceText(invoice)); setFeedback("Invoice text copied."); }
@@ -47,7 +52,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
       </section>
       <section className="my-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div><h2 className={label}>From</h2><p className="mt-2 font-semibold">{invoice.from.name}</p><p className="mt-1 text-[#6b7280]">Fictional creator profile</p></div>
-        <div className="min-w-0 break-words"><h2 className={label}>To</h2><p className="mt-2 font-semibold">{invoice.brand}</p>{invoice.contact && <p>{invoice.contact}</p>}{invoice.email && <p className="mt-1 text-[#6b7280]">{invoice.email}</p>}{invoice.phone && <p className="text-[#6b7280]">+{invoice.phone}</p>}</div>
+        <div className="min-w-0 break-words"><h2 className={label}>To</h2><p className="mt-2 font-semibold">{invoice.brand}</p>{invoice.contact && <p>{invoice.contact}</p>}{invoice.email && <p className="mt-1 text-[#6b7280]">{invoice.email}</p>}{invoice.phone && <p className="text-[#6b7280]">{formatWhatsApp(invoice.phone)}</p>}</div>
       </section>
       <table className="w-full table-fixed text-left"><colgroup><col /><col className="w-[110px] sm:w-[150px]" /></colgroup><thead><tr className="border-y border-[#e5e7eb]"><th className={`${label} py-3`}>Description</th><th className={`${label} py-3 text-right`}>Amount</th></tr></thead><tbody>{invoice.items.map((item, n) => <tr key={n} className="border-b border-[#e5e7eb]"><td className="break-words py-5 pr-3">{item.description}<p className="mt-2 text-xs text-[#6b7280]">Whole job fee. Item prices were not agreed.</p></td><td className="py-5 text-right align-top tabular-nums">{invoiceMoney(item.amount)}</td></tr>)}</tbody></table>
       <div className="mt-auto pt-8">

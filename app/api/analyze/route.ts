@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { AnalyzeError, analyzeDeal, type AnalyzeErrorCode } from "@/lib/analyze";
-import { todayInLagos } from "@/lib/dates";
+import { serverToday } from "@/lib/server-today";
 
 const MAX_CHARS = 6000;
 
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { analysis, dropped } = await analyzeDeal(text, todayInLagos());
+    const { analysis, dropped } = await analyzeDeal(text, serverToday());
     if (dropped.length) console.warn(`[api/analyze] Dropped ${dropped.length} risk(s) with quotes not in the message.`);
     return NextResponse.json(analysis);
   } catch (err) {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { AnalyzeError, type AnalyzeErrorCode } from "@/lib/analyze";
-import { todayInLagos } from "@/lib/dates";
+import { serverToday } from "@/lib/server-today";
 import { makePlan, parsePlanRequest, PLAN_MESSAGES } from "@/lib/plan";
 
 const STATUS: Record<AnalyzeErrorCode, number> = { timeout: 504, busy: 503, quota: 429, failed: 502 };
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (typeof parsed === "string") return NextResponse.json({ error: parsed, code: "bad_request" }, { status: 400 });
 
   try {
-    const { steps, deadline } = await makePlan(parsed, todayInLagos());
+    const { steps, deadline } = await makePlan(parsed, serverToday());
     return NextResponse.json({ steps, deadline });
   } catch (err) {
     if (err instanceof AnalyzeError) {

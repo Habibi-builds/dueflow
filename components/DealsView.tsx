@@ -11,9 +11,12 @@ import DueThisWeek from "./DueThisWeek";
 import PastePanel from "./PastePanel";
 import StatTiles from "./StatTiles";
 
-/** The Deals page body: sample deals merged with deals saved in this browser. */
-export default function DealsView({ today }: { today: string }) {
-  const sample = useMemo(() => getSampleDeals(today), [today]);
+/**
+ * The Deals page body: sample deals merged with deals saved in this browser.
+ * today may be a "pretend today"; sample deals are always dated from the real day (sampleDay).
+ */
+export default function DealsView({ today, sampleDay }: { today: string; sampleDay: string }) {
+  const sample = useMemo(() => getSampleDeals(sampleDay), [sampleDay]);
   const [userDeals, setUserDeals] = useState<Deal[]>([]);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
   // Deals whose status changed on the deal page: shown in their old column first, then moved.

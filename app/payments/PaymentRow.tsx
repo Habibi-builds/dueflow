@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import type { Deal } from "@/lib/sample-deals";
+import { formatDay } from "@/lib/dates";
 import { buildInvoice, invoiceMoney } from "@/lib/invoice";
 import { reminderStage, STAGE_LABEL } from "@/lib/reminders";
 import { DRAFT_TONES, TONE_LABEL, type DraftTone } from "@/lib/draft-types";
@@ -54,7 +55,7 @@ export default function PaymentRow({ deal, today, onPaid, justPaid }: { deal: De
   const pill = stage === "paid" ? "bg-[#dcfce7] text-[#166534]" : stage?.startsWith("late") ? "bg-[#fee2e2] text-[#b91c1c]" : "bg-[#fef3c7] text-[#92400e]";
   return <motion.article initial={false} animate={{ boxShadow: justPaid && !reduced ? ["0 0 0 0 #16a34a", "0 0 0 2px #16a34a", "0 0 0 0 #16a34a"] : "none" }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="rounded-xl border border-card-border bg-white p-5">
     <div className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0"><h2 className="break-words text-base font-bold">{deal.brand}</h2><Link href={`/deals/${encodeURIComponent(deal.id)}/invoice`} className="mt-1 block break-all text-sm text-ink-secondary underline">{invoice.number}</Link><p className="mt-2 text-2xl font-bold tabular-nums">{invoiceMoney(invoice.balance)}</p><p className="mt-1 text-sm text-ink-secondary">Due {invoice.dueOn}</p></div>
+      <div className="min-w-0"><h2 className="break-words text-base font-bold">{deal.brand}</h2><Link href={`/deals/${encodeURIComponent(deal.id)}/invoice`} className="mt-1 block break-all text-sm text-ink-secondary underline">{invoice.number}</Link><p className="mt-2 text-2xl font-bold tabular-nums">{invoiceMoney(invoice.balance)}</p><p className="mt-1 text-sm text-ink-secondary">Due {formatDay(invoice.dueOn)}</p></div>
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${pill}`}>{stage ? STAGE_LABEL[stage] : "No reminder scheduled"}</span>
     </div>
     {stage !== "paid" && <div className="mt-5 flex flex-wrap items-end gap-2">

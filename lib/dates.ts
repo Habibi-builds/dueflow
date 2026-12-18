@@ -1,13 +1,18 @@
+import { realTodayInLagos } from "./clock";
+import { getToday } from "./demo-date";
+
 // Dates are plain "YYYY-MM-DD" strings in Lagos time. Maths runs in UTC so nothing shifts.
 
+/**
+ * Today for the app, in Lagos: the "pretend today" date when one is set in the browser,
+ * else the real date. On the server use serverToday() (lib/server-today.ts), which reads the cookie.
+ */
 export function todayInLagos(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Lagos",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+  return getToday();
 }
+
+/** The real date. Sample deals are dated from this, so moving "pretend today" makes time pass. */
+export { realTodayInLagos };
 
 export function addDays(iso: string, days: number): string {
   const d = new Date(iso + "T00:00:00Z");

@@ -231,3 +231,24 @@
 - The link box is `type="url"`, so the browser's own check blocked the form and our error never showed. Added `noValidate`.
 - A plan with the Post step dated past the deadline got every later step pushed to the deadline. `checkPlan` now sorts by date instead of pushing dates forward.
 - Accepted deals with no risks still said "Worth clarifying before you accept". That section now shows only on new offers or when there are risks.
+
+## 2026-12-18 · 11 · Merge invoice and payments, connect them
+
+**Prompt:** Merge Codex's feat/payments (includes feat/invoice) into main, keep every DEVLOG entry in date order. Apply the notes: pretend today everywhere, Back to deal, Ready to invoice opens the invoice, View invoice, Mark as paid moves the card and updates the tiles, live AI for /api/reminder and /api/match-alert, Draft reminder on overdue deals. Check desktop, 390px and print on 3123 in mock mode.
+
+**Built:**
+- **Merge:** feat/payments merged with no code conflicts. DEVLOG conflicted: kept all entries, ordered by commit time (09 contact, Codex invoice, Codex payments, 10 deal page).
+- **Pretend today everywhere:** real clock moved to `lib/clock.ts`. `lib/dates.ts` `todayInLagos()` now goes through `lib/demo-date.ts`. The pretend date is also saved in a cookie, so server pages and API routes read it too (`lib/server-today.ts`). Sample deals stay dated from the real day, so moving the date makes time pass: overdue pills, tiles, timelines, invoices and reminder stages all follow it. The header chip says "Pretend today" while one is set.
+- **Deal page:** Ready to invoice saves the payment due date and opens `/deals/[id]/invoice`. Invoiced and paid deals have View invoice. Overdue deals show "Brand owes you ₦X. N days late." and Draft reminder (stage from the due date, 4 tones, types out, Copy, Open in WhatsApp).
+- **Invoice:** issue date is when the deal was invoiced (was: the day you open it). Overdue is checked against today. Upfront uses the deal's agreed upfront.
+- **Mark as paid:** saves the deal in place and tells the board, so the card slides to Paid and the tiles count to the new totals.
+- **AI routes:** `/api/reminder` and `/api/match-alert` use the provider switch, timeout, retries and error codes like the others. Live reminders are checked (`checkReminder`: wrong amounts rejected, em dashes and placeholders removed, invoice number and balance added if missing). Live matches are checked (`verifyMatch`). Mock mode keeps Codex's fixtures and rule-based matcher. New `npm run test:payments` (mock) / `test:payments:live`; Codex's tests are now `test:invoice` and `test:reminders`.
+- **Payments page:** due dates read "Tue 15 Dec", confirm button is green.
+
+**Checks (mock only):** test:payments 21/21, test:reminders and test:invoice pass, test:plan 5/5. Built into `.next-check` with the dev server still running on 3000. Browser on 3123: payment flow 30/30 (Ajo overdue, Draft reminder in two tones, View invoice, print hides sidebar and buttons on a white A4 page, Back to deal, match the Ajo alert, Mark as paid, card Invoiced to Paid, tiles change, Ready to invoice opens the invoice, pretend today +4 moves Ajo to 7 days late and the reminder to Firm, reset, 390px with no sideways scroll on deal, invoice and payments). Deal page suite 30/30 again. Nothing left localhost.
+
+**Bugs:**
+- Codex's invoice used the day you opened it as the issue date, so a past invoice looked newly issued. Now uses invoicedOn.
+- Mark as paid used saveUserDeal, so the board never animated the card. Now upsertDeal plus markMoved.
+- The payments page dated sample deals from todayInLagos, which now follows the pretend date. Switched to the real clock.
+- My test's card lookup matched the "Review" link (same URL) instead of the board card. Scoped selectors to the board.

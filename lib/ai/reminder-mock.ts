@@ -15,9 +15,14 @@ const PIDGIN = {
   late_7: "This payment still never land. Abeg confirm the exact payment date today.",
   late_14: "Na final payment reminder be this. Abeg pay the balance and send confirmation, or reach me today make we agree payment date.",
 };
+/** "15 December 2026": how a due date reads in a message to a brand. */
+export function longDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+}
+
 /** Hand-written mock fixtures, interpolated only with validated sample invoice facts. */
 export function mockReminder(req: ReminderRequest): string {
   const { invoice: i, stage, tone } = req;
   const opener = tone === "professional" ? `Hello ${i.brand},` : tone === "firm" ? `${i.brand},` : `Hi ${i.brand},`;
-  return `${opener} ${i.number} has a balance of ${formatNaira(i.balance)}, due ${i.dueOn}. ${tone === "pidgin" ? PIDGIN[stage] : ENGLISH[stage]}`;
+  return `${opener} ${i.number} has a balance of ${formatNaira(i.balance)}, due ${longDate(i.dueOn)}. ${tone === "pidgin" ? PIDGIN[stage] : ENGLISH[stage]}`;
 }

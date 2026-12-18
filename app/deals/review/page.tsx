@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ReviewDeal from "@/components/review/ReviewDeal";
-import { todayInLagos } from "@/lib/dates";
+import { serverToday } from "@/lib/server-today";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export default function ReviewPage() {
         Back to Deals
       </Link>
       <h1 className="mt-2 text-[28px] font-bold leading-tight text-ink">Review deal</h1>
-      <ReviewDeal today={todayInLagos()} />
+      <ReviewDeal today={serverToday()} />
     </div>
   );
 }

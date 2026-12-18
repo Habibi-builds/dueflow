@@ -12,7 +12,11 @@
     "test:draft": "tsx scripts/test-draft.ts",
     "test:draft:live": "tsx scripts/test-draft.ts --live",
     "test:plan": "tsx scripts/test-plan.ts",
-    "test:plan:live": "tsx scripts/test-plan.ts --live"
+    "test:plan:live": "tsx scripts/test-plan.ts --live",
+    "test:payments": "tsx scripts/test-payments-ai.ts",
+    "test:payments:live": "tsx scripts/test-payments-ai.ts --live",
+    "test:invoice": "tsx scripts/test-invoice.ts",
+    "test:reminders": "tsx scripts/test-reminders.ts"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

@@ -2,12 +2,15 @@
 
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatWhatsApp } from "@/lib/contact";
 import { formatDay } from "@/lib/dates";
 import { amountPaid, daysLate, dealDeadline, dealRisks, STATUS_LABEL } from "@/lib/deals";
 import { TONE_LABEL, type DraftRequest, type SavedDraft } from "@/lib/draft-types";
 import { formatNaira } from "@/lib/format";
+import { buildInvoice } from "@/lib/invoice";
+import { reminderStage } from "@/lib/reminders";
 import type { PlanStep } from "@/lib/plan-types";
 import { getSampleDeals, type Deal, type DealStatus } from "@/lib/sample-deals";
 import { getDeal, markMoved, upsertDeal } from "@/lib/store";
@@ -18,6 +21,7 @@ import StatusPill from "../StatusPill";
 import NegotiatePanel from "../review/NegotiatePanel";
 import OriginalMessage from "../review/OriginalMessage";
 import RiskCards from "../review/RiskCards";
+import ReminderDraft from "./ReminderDraft";
 import Timeline from "./Timeline";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -26,8 +30,9 @@ const PRIMARY_BTN =
 const SECONDARY_BTN =
   "inline-flex items-center justify-center rounded-lg border border-card-border bg-card px-4 py-2.5 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app";
 
-export default function DealDetail({ id, today }: { id: string; today: string }) {
+export default function DealDetail({ id, today, sampleDay }: { id: string; today: string; sampleDay: string }) {
   // undefined while reading storage, null when there's no such deal.
+  const router = useRouter();
   const [deal, setDeal] = useState<Deal | null | undefined>(undefined);
   const [active, setActive] = useState<number | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -39,8 +44,8 @@ export default function DealDetail({ id, today }: { id: string; today: string })
   const closePanel = useCallback(() => setPanelOpen(false), []);
 
   useEffect(() => {
-    setDeal(getDeal(id, getSampleDeals(today)));
-  }, [id, today]);
+    setDeal(getDeal(id, getSampleDeals(sampleDay)));
+  }, [id, sampleDay]);
 
   /** Saves the deal. If the status changed, the board animates the card to its new column. */
   const commit = useCallback((next: Deal, from?: DealStatus) => {
@@ -128,9 +133,12 @@ export default function DealDetail({ id, today }: { id: string; today: string })
     if (plan) commit({ ...deal, plan });
   }
 
+  /** Moves the deal to Invoiced with its payment due date, then opens the invoice. */
   function readyToInvoice() {
     if (!deal) return;
-    commit({ ...deal, status: "invoiced", invoicedOn: today }, deal.status);
+    const { dueOn } = buildInvoice(deal, today, today);
+    commit({ ...deal, status: "invoiced", invoicedOn: today, paymentDueOn: deal.paymentDueOn ?? dueOn }, deal.status);
+    router.push(`/deals/${encodeURIComponent(deal.id)}/invoice`);
   }
 
   async function copyDraft(text: string) {
@@ -157,7 +165,11 @@ export default function DealDetail({ id, today }: { id: string; today: string })
     );
   }
 
-  const p = pill(deal, daysLate(deal, today));
+  const late = daysLate(deal, today);
+  const p = pill(deal, late);
+  const invoice = deal.status === "invoiced" || deal.status === "paid" ? buildInvoice(deal, deal.invoicedOn ?? today, today) : null;
+  // Overdue: the scheduled stage, or a polite first reminder on days 1-2 late.
+  const stage = invoice && late > 0 ? reminderStage(deal, invoice, today) ?? "late_3" : null;
   const paid = amountPaid(deal);
   const allDone = !!deal.plan?.length && deal.plan.every((s) => s.done);
   const practice = deal.analysis?.practice ?? false;
@@ -277,20 +289,41 @@ export default function DealDetail({ id, today }: { id: string; today: string })
                   </>
                 ))}
 
-              {deal.status === "invoiced" && (
+              {deal.status === "invoiced" && invoice && (
                 <>
-                  <p className="text-[15px] font-semibold text-ink">
-                    Invoiced{deal.invoicedOn ? ` ${formatDay(deal.invoicedOn)}` : ""}.
-                  </p>
-                  <p className="mt-1 text-[14px] text-ink-secondary">
-                    {deal.paymentDueOn
-                      ? `Payment due ${formatDay(deal.paymentDueOn)}.`
-                      : "The invoice page comes next."}
-                  </p>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className={`text-[15px] font-semibold ${late > 0 ? "text-[#b91c1c]" : "text-ink"}`}>
+                        {late > 0
+                          ? `${deal.brand} owes you ${formatNaira(invoice.balance ?? 0)}. ${late} ${late === 1 ? "day" : "days"} late.`
+                          : `Invoiced${deal.invoicedOn ? ` ${formatDay(deal.invoicedOn)}` : ""}.`}
+                      </p>
+                      <p className="mt-1 text-[14px] text-ink-secondary">
+                        {invoice.number}. Payment due {formatDay(invoice.dueOn)}.
+                      </p>
+                    </div>
+                    <Link href={`/deals/${encodeURIComponent(deal.id)}/invoice`} className={SECONDARY_BTN}>
+                      View invoice
+                    </Link>
+                  </div>
+                  {stage && stage !== "paid" && invoice.balance !== null && invoice.balance > 0 && (
+                    <ReminderDraft
+                      stage={stage}
+                      invoice={{ number: invoice.number, brand: deal.brand, balance: invoice.balance, dueOn: invoice.dueOn }}
+                      whatsapp={deal.brandWhatsApp ?? null}
+                    />
+                  )}
                 </>
               )}
 
-              {deal.status === "paid" && <p className="text-[15px] font-semibold text-ink">Paid in full. Nice one.</p>}
+              {deal.status === "paid" && (
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-[15px] font-semibold text-ink">Paid in full. Nice one.</p>
+                  <Link href={`/deals/${encodeURIComponent(deal.id)}/invoice`} className={SECONDARY_BTN}>
+                    View invoice
+                  </Link>
+                </div>
+              )}
             </section>
 
             <section className="rounded-tile border border-card-border bg-card p-5 shadow-card">

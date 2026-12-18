@@ -1,8 +1,11 @@
 ﻿import { buildInvoice } from "./invoice";
-import { loadUserDeals, saveUserDeal } from "./store";
+import { loadUserDeals, markMoved, upsertDeal } from "./store";
 import type { Deal } from "./sample-deals";
 
-/** Settle the full deal, re-reading storage so repeat clicks never duplicate receipts. */
+/**
+ * Settle the full deal, re-reading storage so repeat clicks never duplicate receipts.
+ * The deal keeps its place, and the board animates its card to Paid.
+ */
 export function markDealPaid(deal: Deal, today: string): Deal | null {
   const latest = loadUserDeals().find(d => d.id === deal.id) ?? deal;
   if (latest.status === "paid") return latest;
@@ -14,5 +17,7 @@ export function markDealPaid(deal: Deal, today: string): Deal | null {
     paymentDueOn: invoice.dueOn,
     payments: remaining > 0 ? [...latest.payments, { amount: remaining, on: today }] : latest.payments,
   };
-  return saveUserDeal(updated) ? updated : null;
+  if (!upsertDeal(updated)) return null;
+  markMoved(updated.id, latest.status);
+  return updated;
 }

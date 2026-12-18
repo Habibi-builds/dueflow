@@ -1,22 +1,16 @@
-type Props = { title: string };
+import { formatDay } from "@/lib/dates";
 
-function todayLabel() {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "Africa/Lagos",
-  }).format(new Date());
-}
+/** today: the app's today, which may be a "pretend today" (demo is then true). */
+type Props = { title: string; today: string; demo?: boolean };
 
-export default function PageHeader({ title }: Props) {
+export default function PageHeader({ title, today, demo = false }: Props) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="text-[28px] font-bold leading-tight text-ink">{title}</h1>
       <div className="flex items-center gap-3">
         <span className="inline-flex items-center gap-2 rounded-full border border-card-border bg-card px-3 py-1.5 text-[13px] text-ink-secondary">
-          <span className="font-semibold text-ink">Today</span>
-          {todayLabel()}
+          <span className="font-semibold text-ink">{demo ? "Pretend today" : "Today"}</span>
+          {formatDay(today)}
         </span>
         <button
           type="button"
