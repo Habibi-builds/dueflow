@@ -1,0 +1,127 @@
+// Fictional brands and deals for the demo. No real people or companies.
+// Dates are set relative to today so the overdue deal is always 3 days late.
+
+import { addDays } from "./dates";
+
+export type DealStatus = "new_offer" | "active" | "invoiced" | "paid";
+
+export type Deliverable = { task: string; due: string; done: boolean };
+export type Payment = { amount: number; on: string };
+/** quote is the exact line from the brand's message, when there is one. */
+export type UnclearTerm = { quote?: string; issue: string };
+
+export type Deal = {
+  id: string;
+  brand: string;
+  channel: "WhatsApp" | "Instagram" | "Email";
+  status: DealStatus;
+  fee: number;
+  receivedOn: string;
+  deliverables: Deliverable[];
+  payments: Payment[];
+  invoicedOn?: string;
+  paymentDueOn?: string;
+  unclearTerms: UnclearTerm[];
+};
+
+export const SAMPLE_BRIEF =
+  "Boss how far, we need 3 reels and 5 stories for our new product. Budget na 150k, we go pay 50k first, balance after campaign. Abeg we need am before Friday.";
+
+export function getSampleDeals(today: string): Deal[] {
+  const d = (n: number) => addDays(today, n);
+
+  return [
+    {
+      id: "bloom-skincare",
+      brand: "Bloom Skincare",
+      channel: "WhatsApp",
+      status: "new_offer",
+      fee: 150_000,
+      receivedOn: d(0),
+      deliverables: [
+        { task: "3 reels", due: d(7), done: false },
+        { task: "5 stories", due: d(7), done: false },
+      ],
+      payments: [],
+      unclearTerms: [
+        { quote: "balance after campaign", issue: "No date for the ₦100,000 balance." },
+        { issue: "Nothing says how long they can use your videos in ads." },
+      ],
+    },
+    {
+      id: "glow-lab",
+      brand: "Glow Lab",
+      channel: "Instagram",
+      status: "new_offer",
+      fee: 80_000,
+      receivedOn: d(-1),
+      deliverables: [
+        { task: "2 feed posts", due: d(10), done: false },
+        { task: "1 reel", due: d(10), done: false },
+      ],
+      payments: [],
+      unclearTerms: [],
+    },
+    {
+      id: "pocket-plan",
+      brand: "Pocket Plan",
+      channel: "Email",
+      status: "active",
+      fee: 200_000,
+      receivedOn: d(-12),
+      deliverables: [
+        { task: "1 YouTube integration", due: d(2), done: false },
+        { task: "2 reels", due: d(4), done: false },
+      ],
+      payments: [{ amount: 100_000, on: d(-6) }],
+      unclearTerms: [],
+    },
+    {
+      id: "kwara-kicks",
+      brand: "Kwara Kicks",
+      channel: "Instagram",
+      status: "active",
+      fee: 90_000,
+      receivedOn: d(-8),
+      deliverables: [
+        { task: "1 unboxing reel", due: d(-2), done: true },
+        { task: "4 stories", due: d(1), done: false },
+        { task: "1 reel", due: d(5), done: false },
+      ],
+      payments: [],
+      unclearTerms: [],
+    },
+    {
+      id: "ajo-circle",
+      brand: "Ajo Circle",
+      channel: "WhatsApp",
+      status: "invoiced",
+      fee: 120_000,
+      receivedOn: d(-30),
+      deliverables: [
+        { task: "2 reels", due: d(-20), done: true },
+        { task: "3 stories", due: d(-18), done: true },
+      ],
+      payments: [],
+      invoicedOn: d(-17),
+      paymentDueOn: d(-3),
+      unclearTerms: [],
+    },
+    {
+      id: "tasty-bites-ilorin",
+      brand: "Tasty Bites Ilorin",
+      channel: "WhatsApp",
+      status: "paid",
+      fee: 60_000,
+      receivedOn: d(-21),
+      deliverables: [
+        { task: "1 reel", due: d(-12), done: true },
+        { task: "4 stories", due: d(-11), done: true },
+      ],
+      payments: [{ amount: 60_000, on: d(-4) }],
+      invoicedOn: d(-9),
+      paymentDueOn: d(-2),
+      unclearTerms: [],
+    },
+  ];
+}
