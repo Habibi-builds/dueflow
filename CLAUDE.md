@@ -24,6 +24,7 @@ Hackathon build (Kwara AI Summit 2.0, Create track). Sample/fictional data only.
 - If something is unclear, ask before building.
 - Log every meaningful step in `DEVLOG.md`: my prompt (short), what you built, any bug found and how it was fixed. Keep entries short.
 - Write a test or script for anything that calls the AI, so I can rerun it.
+- My dev server is usually running on port 3000. Never run npm run build or delete .next while it's running. To check the build, ask me first or use a separate output folder (NEXT_DIST_DIR=.next-check). Use your own port (not 3000) for browser tests.
 
 ## Design: this matters, follow it exactly
 
