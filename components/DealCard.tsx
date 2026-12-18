@@ -1,8 +1,13 @@
+"use client";
+
+import { motion } from "framer-motion";
 import { amountPaid, balance, daysLate, deliverablesLine, plural } from "@/lib/deals";
 import { formatShortDate } from "@/lib/dates";
 import { formatNaira } from "@/lib/format";
 import type { Deal } from "@/lib/sample-deals";
 import StatusPill, { type PillTone } from "./StatusPill";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 function pill(deal: Deal, late: number): { tone: PillTone; label: string } {
   if (late > 0) return { tone: "overdue", label: `${plural(late, "day")} late` };
@@ -21,16 +26,18 @@ function pill(deal: Deal, late: number): { tone: PillTone; label: string } {
 }
 
 function moneyLine(deal: Deal, late: number): { amount: string; amountClass: string; aside: string } {
+  const fee = deal.fee === null ? "Fee not stated" : formatNaira(deal.fee);
+  const feeClass = deal.fee === null ? "text-[#92400e]" : "text-ink";
   switch (deal.status) {
     case "new_offer":
-      return { amount: formatNaira(deal.fee), amountClass: "text-ink", aside: `Offered ${formatShortDate(deal.receivedOn)}` };
+      return { amount: fee, amountClass: feeClass, aside: `Offered ${formatShortDate(deal.receivedOn)}` };
     case "active": {
       const paid = amountPaid(deal);
-      const next = deal.deliverables.find((d) => !d.done);
+      const next = deal.deliverables.find((d) => !d.done && d.due);
       return {
-        amount: formatNaira(deal.fee),
-        amountClass: "text-ink",
-        aside: paid > 0 ? `${formatNaira(paid)} paid` : next ? `Next ${formatShortDate(next.due)}` : "",
+        amount: fee,
+        amountClass: feeClass,
+        aside: paid > 0 ? `${formatNaira(paid)} paid` : next?.due ? `Next ${formatShortDate(next.due)}` : "",
       };
     }
     case "invoiced":
@@ -50,26 +57,32 @@ function moneyLine(deal: Deal, late: number): { amount: string; amountClass: str
   }
 }
 
-export default function DealCard({ deal, today }: { deal: Deal; today: string }) {
+type Props = { deal: Deal; today: string; justAdded?: boolean };
+
+export default function DealCard({ deal, today, justAdded = false }: Props) {
   const late = daysLate(deal, today);
   const p = pill(deal, late);
   const m = moneyLine(deal, late);
 
   return (
-    <article
-      className={`rounded-card border bg-card p-4 shadow-card transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-px motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
-        late > 0 ? "border-[#b91c1c]" : "border-card-border"
-      }`}
+    <motion.article
+      layout
+      layoutId={deal.id}
+      initial={justAdded ? { opacity: 0, y: 8, scale: 0.97 } : false}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      whileHover={{ y: -1 }}
+      transition={{ duration: 0.3, ease: EASE, delay: justAdded ? 0.15 : 0 }}
+      className={`rounded-card border bg-card p-4 shadow-card ${late > 0 ? "border-[#b91c1c]" : "border-card-border"}`}
     >
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-[15px] font-bold text-ink">{deal.brand}</h3>
         <StatusPill tone={p.tone}>{p.label}</StatusPill>
       </div>
-      <p className="mt-1 truncate text-[14px] text-ink-secondary">{deliverablesLine(deal)}</p>
+      <p className="mt-1 truncate text-[14px] text-ink-secondary">{deliverablesLine(deal) || "No deliverables listed"}</p>
       <div className="mt-3 flex items-baseline justify-between gap-2">
         <span className={`text-[15px] font-semibold tabular-nums ${m.amountClass}`}>{m.amount}</span>
         <span className="text-[13px] text-ink-secondary">{m.aside}</span>
       </div>
-    </article>
+    </motion.article>
   );
 }

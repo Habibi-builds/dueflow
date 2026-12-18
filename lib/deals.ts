@@ -18,7 +18,7 @@ export function amountPaid(deal: Deal): number {
 }
 
 export function balance(deal: Deal): number {
-  return deal.fee - amountPaid(deal);
+  return (deal.fee ?? 0) - amountPaid(deal);
 }
 
 /** Days past the payment due date, or 0 if not overdue. */
@@ -97,7 +97,7 @@ export function getAttentionItems(deals: Deal[], today: string): AttentionItem[]
     .map((d) => ({
       id: d.id + "-terms",
       tone: "amber",
-      title: `New offer from ${d.brand}, ${formatNaira(d.fee)}`,
+      title: `New offer from ${d.brand}, ${d.fee === null ? "no fee yet" : formatNaira(d.fee)}`,
       detail: `${plural(d.unclearTerms.length, "term")} worth clarifying`,
       action: "Check terms",
     }));
@@ -113,14 +113,13 @@ export function getDueThisWeek(deals: Deal[], today: string): DueItem[] {
     .filter((d) => d.status === "active")
     .flatMap((d) =>
       d.deliverables
-        .filter((x) => !x.done)
-        .map((x) => ({ deal: d, x, inDays: daysBetween(today, x.due) }))
+        .flatMap((x) => (!x.done && x.due ? [{ deal: d, x, due: x.due, inDays: daysBetween(today, x.due) }] : []))
     )
     .filter(({ inDays }) => inDays >= 0 && inDays <= 6)
     .sort((a, b) => a.inDays - b.inDays)
-    .map(({ deal, x, inDays }) => ({
+    .map(({ deal, x, due, inDays }) => ({
       key: deal.id + x.task,
-      day: inDays === 0 ? "Today" : inDays === 1 ? "Tomorrow" : formatDay(x.due),
+      day: inDays === 0 ? "Today" : inDays === 1 ? "Tomorrow" : formatDay(due),
       task: x.task,
       brand: deal.brand,
     }));

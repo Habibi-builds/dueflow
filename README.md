@@ -15,7 +15,7 @@ A brand sends a creator a deal on WhatsApp, Instagram or email, in English or Pi
 
 All data in this project is sample data. There is no real personal information.
 
-**Status:** early build. The Deals page runs on sample data. The deal analyzer API (`POST /api/analyze`) works but is not wired to the page yet.
+**Status:** early build. Paste a brand's message on Deals and tap Analyze deal. Dueflow reads it, highlights the risky lines, and lets you edit the terms before saving the deal as a new offer. Saved deals are kept in your browser (localStorage) next to the sample deals. There is no database yet.
 
 ## How to run it
 
@@ -43,6 +43,8 @@ To test the deal analyzer against 5 sample briefs (this calls the real Gemini AP
 ```bash
 npm run test:analyze
 ```
+
+The free Gemini tier allows only a small number of requests per day per model, and each test run uses 5. If the analyzer says the daily limit is used up, wait for the reset or turn on billing for your Gemini API project.
 
 Never commit `.env.local` or any other `.env` file. Only `.env.example` belongs in git.
 

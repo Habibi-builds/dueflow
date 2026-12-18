@@ -1,27 +1,36 @@
 // Fictional brands and deals for the demo. No real people or companies.
 // Dates are set relative to today so the overdue deal is always 3 days late.
 
+import type { DealAnalysis } from "./analysis-types";
 import { addDays } from "./dates";
 
 export type DealStatus = "new_offer" | "active" | "invoiced" | "paid";
 
-export type Deliverable = { task: string; due: string; done: boolean };
+/** due is null when the brand gave no date. */
+export type Deliverable = { task: string; due: string | null; done: boolean };
 export type Payment = { amount: number; on: string };
 /** quote is the exact line from the brand's message, when there is one. */
 export type UnclearTerm = { quote?: string; issue: string };
 
+export type Channel = "WhatsApp" | "Instagram" | "Email" | "TikTok" | "X" | "Unknown";
+
 export type Deal = {
   id: string;
   brand: string;
-  channel: "WhatsApp" | "Instagram" | "Email";
+  channel: Channel;
   status: DealStatus;
-  fee: number;
+  /** null when the brand didn't state a fee. */
+  fee: number | null;
   receivedOn: string;
   deliverables: Deliverable[];
   payments: Payment[];
   invoicedOn?: string;
   paymentDueOn?: string;
   unclearTerms: UnclearTerm[];
+  /** Set on deals the user saved from the analyzer. */
+  source?: "sample" | "user";
+  message?: string;
+  analysis?: DealAnalysis;
 };
 
 export const SAMPLE_BRIEF =

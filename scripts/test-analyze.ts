@@ -30,7 +30,7 @@ const BRIEFS: Brief[] = [
   {
     id: "B",
     fee: 120000,
-    text: "Hi Habeeb, this is Amaka from Bloom Skincare. We'd love 1 Instagram reel + 3 stories for our new sunscreen launch. Budget is 120,000 naira, and we pay within 2 weeks after it goes live. Please post by Friday 20th Dec.",
+    text: "Hi Tobi, this is Amaka from Bloom Skincare. We'd love 1 Instagram reel + 3 stories for our new sunscreen launch. Budget is 120,000 naira, and we pay within 2 weeks after it goes live. Please post by Friday 20th Dec.",
   },
   {
     id: "C",
@@ -49,7 +49,7 @@ const BRIEFS: Brief[] = [
   {
     id: "E",
     fee: 200000,
-    text: "Dear Habeeb, Kwara Kicks would like to commission 2 TikTok videos (30 to 45 seconds) for N200,000 total. 50% on signing, 50% within 7 days of posting. Usage: organic only, 3 months. Up to 2 rounds of revisions. Deadline: 23 December 2026.",
+    text: "Dear Tobi, Kwara Kicks would like to commission 2 TikTok videos (30 to 45 seconds) for N200,000 total. 50% on signing, 50% within 7 days of posting. Usage: organic only, 3 months. Up to 2 rounds of revisions. Deadline: 23 December 2026.",
     extra: { label: "no high risks", check: (a) => !a.risks.some((r) => r.severity === "high") },
   },
 ];
@@ -66,6 +66,8 @@ async function main() {
   let failures = 0;
 
   for (const b of BRIEFS) {
+    const started = Date.now();
+    const secs = () => `${((Date.now() - started) / 1000).toFixed(1)}s`;
     try {
       const { analysis: a, dropped, model } = await analyzeDeal(b.text, today);
       if (b.id === "A") console.log(`Using ${model}\n`);
@@ -82,6 +84,7 @@ async function main() {
         `${mark(quotesOk)} ${a.risks.length} kept, ${dropped.length} dropped`,
         b.extra ? `${mark(extraOk)} ${b.extra.label}` : "-",
         `${a.risks.filter((r) => r.severity === "high").length}H ${a.risks.filter((r) => r.severity === "medium").length}M`,
+        secs(),
         mark(ok),
       ]);
 
@@ -90,13 +93,13 @@ async function main() {
       if (a.missing.length) console.log(`     missing: ${a.missing.join(", ")}`);
     } catch (err) {
       failures++;
-      rows.push([b.id, "ERROR", "-", "-", "-", "FAIL"]);
+      rows.push([b.id, "ERROR", "-", "-", "-", secs(), "FAIL"]);
       console.log(`[${b.id}] ERROR: ${(err as Error).message}`);
     }
   }
 
-  const head = ["Brief", "Fee (expected / got)", "Quotes in text", "Extra check", "Risks", "Result"];
-  const widths = [5, 26, 26, 30, 7, 6];
+  const head = ["Brief", "Fee (expected / got)", "Quotes in text", "Extra check", "Risks", "Time", "Result"];
+  const widths = [5, 26, 26, 30, 7, 6, 6];
   const line = (cells: string[]) => "| " + cells.map((c, i) => pad(c, widths[i])).join(" | ") + " |";
   const rule = "|" + widths.map((w) => "-".repeat(w + 2)).join("|") + "|";
 

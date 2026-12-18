@@ -67,3 +67,23 @@
 **Bugs:**
 - First test run: Gemini returned 503 "high demand" on 4 of 5 calls. Added retries on 503/429 (waits 1.5s, then 4s). The second run passed 5/5, with one retry along the way.
 - Still open: the full run took about 6 minutes, so some calls are slow and there's no timeout yet.
+
+## 2026-12-18 · 06 · Analyzer fixes and review flow
+
+**Prompt:** Add a 25s timeout, tell Gemini to write ₦, rename Habeeb to Tobi, rerun the test. Then build the review flow: localStorage store, Analyze button, `/deals/review` (highlighted quotes, editable fields, risk cards, missing list), save as new offer. Browser-test briefs A and E.
+
+**Built:**
+- `lib/analyze.ts`: one 25s limit across the whole analysis, retries included. Errors have a short code (`timeout`, `busy`, `quota`, `failed`) and a message the UI can show as is. The route returns them as `{ error, code }`. The prompt now says to write ₦120,000, never N. Thinking set to LOW.
+- Test briefs say "Tobi". The table now has a Time column.
+- `lib/store.ts`: saved deals in localStorage and the analysis being reviewed in sessionStorage, all wrapped in try/catch. Also turns an analysis into a deal.
+- Paste panel: Analyze calls the API. While waiting it shows a spinner and "Reading the chat…". On error it shows a red message with Try again. On success it goes to `/deals/review`.
+- `/deals/review`: the original message with risk quotes highlighted (red for high, amber for medium). Hovering a highlight outlines its risk card, and hovering a card rings its highlight. Also: summary with a language chip, editable deal fields (staggered, amber "Not stated"), risk cards with "Not legal advice", the missing list, Negotiate (disabled), and Save as new offer.
+- Deals page: now merges saved deals with the sample deals. A newly saved card animates into New offer with an "X to clarify" pill, and tiles and attention update.
+- Browser test (Playwright on Edge, `/api/analyze` mocked): A shows 2 red highlights, E shows none, hover links both ways, the save lands in New offer with "2 to clarify" and survives a reload, the error state works, and there's no sideways scroll at 390px.
+
+**Bugs:**
+- With default thinking, every call took over 25s, so all 5 briefs timed out. Setting thinking to LOW got calls down to about 6s.
+- **Hit the Gemini free-tier daily limit:** 20 requests per day per model on `gemini-3.8-flash`, and `gemini-3.7-flash` is also used up. Resets in about 17h. Daily-quota 429s no longer retry, and they show "Dueflow has used up today's AI limit". The last test run is 0/5 because of this, not a code fault. The live A/E browser test used mocked responses.
+- Deliverables showed "5 storys". Fixed the plural rule (story → stories, box → boxes).
+- On phones the hint said "Hover", so it now says "Hover or tap". Highlights can take focus, so tapping works.
+- Known: the sidebar links to Invoices, Payments and Settings 404 when Next prefetches them, because those pages aren't built yet.

@@ -22,7 +22,7 @@ export default function Sidebar() {
         </div>
         <nav className="-mx-1 flex min-w-0 gap-1 overflow-x-auto md:mx-0 md:flex-col">
           {NAV.map((item) => {
-            const active = pathname === item.href;
+            const active = item.href === "/" ? pathname === "/" || pathname.startsWith("/deals") : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}

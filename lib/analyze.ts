@@ -1,41 +1,12 @@
 // Deal analyzer: sends a brand's message to Gemini and gets structured JSON back.
 // Server only. Never import this from a client component.
 
-import { ApiError, GoogleGenAI, Type, type Schema } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel, Type, type Schema } from "@google/genai";
+import type { DealAnalysis, DroppedRisk, Risk } from "./analysis-types";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
-export type Severity = "high" | "medium";
-
-export type Risk = {
-  severity: Severity;
-  title: string;
-  why: string;
-  quote: string;
-  suggestion: string;
-};
-
-export type DealAnalysis = {
-  brand: string | null;
-  contact_name: string | null;
-  channel_guess: "whatsapp" | "instagram" | "email" | "x" | "tiktok" | "unknown";
-  language: "english" | "pidgin" | "mixed";
-  deliverables: { item: string; quantity: number | null; platform: string | null }[];
-  fee_total: number | null;
-  upfront_amount: number | null;
-  balance_amount: number | null;
-  deadline_text: string | null;
-  deadline_date: string | null;
-  payment_terms_text: string | null;
-  payment_due_date: string | null;
-  usage_rights_text: string | null;
-  revisions_text: string | null;
-  risks: Risk[];
-  missing: string[];
-  summary: string;
-};
-
-export type DroppedRisk = { title: string; quote: string };
+export type { DealAnalysis, DroppedRisk, Risk, Severity } from "./analysis-types";
 
 const str = (description: string): Schema => ({ type: Type.STRING, nullable: true, description });
 const naira = (description: string): Schema => ({ type: Type.NUMBER, nullable: true, description });
@@ -114,6 +85,7 @@ Today's date is ${today} (Africa/Lagos).
 Rules:
 - Never invent facts. If the message does not state something, return null (or leave it out of lists). Do not guess fees, dates, names or platforms.
 - Money is in naira, as a plain number. "150k" = 150000, "N200,000" = 200000. Percentages of a stated fee can be turned into amounts.
+- In any text you write (summary, why, suggestion), write naira as ₦120,000: the ₦ sign, commas, no decimals. Never write "N120,000", "NGN" or "120k". Quotes stay exactly as the brand wrote them.
 - Turn a deadline or payment date into YYYY-MM-DD only when it can be worked out from the message and today's date without guessing. "End of month" means the last day of the current month. "Within 2 weeks after it goes live" has no fixed date, so it is null.
 - Risks are things the creator should clarify before saying yes. Use "high" for terms that could cost the creator money or control of their content: no fee stated, ads use with no limit, payment only "after campaign" with no date, unlimited revisions. Use "medium" for smaller gaps worth asking about.
 - If a deal is clear and fair, return few or no risks. Do not flag fair terms just to have something to say.
@@ -164,19 +136,67 @@ export function verifyRiskQuotes(analysis: DealAnalysis, message: string): { ana
   return { analysis: { ...analysis, risks: kept }, dropped };
 }
 
+export const ANALYZE_TIMEOUT_MS = 25_000;
 const RETRY_DELAYS_MS = [1500, 4000];
 
-/** Retries when Gemini is overloaded (503) or rate limited (429). Other errors fail at once. */
-async function withRetry<T>(call: () => Promise<T>): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await call();
-    } catch (err) {
-      const busy = err instanceof ApiError && (err.status === 503 || err.status === 429);
-      if (!busy || attempt >= RETRY_DELAYS_MS.length) throw err;
-      console.warn(`[analyze] Gemini busy (${err.status}), retrying in ${RETRY_DELAYS_MS[attempt]}ms`);
-      await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+export type AnalyzeErrorCode = "timeout" | "busy" | "quota" | "failed";
+
+/** An error with a short message that is safe to show in the UI. */
+export class AnalyzeError extends Error {
+  constructor(public code: AnalyzeErrorCode, message: string) {
+    super(message);
+    this.name = "AnalyzeError";
+  }
+}
+
+const MESSAGES: Record<AnalyzeErrorCode, string> = {
+  timeout: "Reading the chat took too long. Try again.",
+  busy: "The AI is busy right now. Try again in a minute.",
+  quota: "Dueflow has used up today's AI limit. Try again later.",
+  failed: "Couldn't read the message right now. Try again.",
+};
+
+const isBusy = (err: unknown) => err instanceof ApiError && (err.status === 503 || err.status === 429);
+/** A 429 for a daily quota won't clear in seconds, so retrying is pointless. */
+const isDailyQuota = (err: unknown) => err instanceof ApiError && err.status === 429 && /per day/i.test(err.message);
+
+/**
+ * Runs the Gemini call with one overall deadline (ANALYZE_TIMEOUT_MS, retries included).
+ * Retries when Gemini is overloaded (503) or rate limited (429), if there is time left.
+ */
+async function withTimeoutAndRetry<T>(call: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  const deadline = Date.now() + ANALYZE_TIMEOUT_MS;
+  const timer = setTimeout(() => controller.abort(), ANALYZE_TIMEOUT_MS);
+
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await call(controller.signal);
+      } catch (err) {
+        if (controller.signal.aborted) {
+          console.warn(`[analyze] Timed out after ${ANALYZE_TIMEOUT_MS / 1000}s`);
+          throw new AnalyzeError("timeout", MESSAGES.timeout);
+        }
+        if (isDailyQuota(err)) {
+          console.error("[analyze] Gemini daily quota used up:", (err as ApiError).message.slice(0, 400));
+          throw new AnalyzeError("quota", MESSAGES.quota);
+        }
+        if (!isBusy(err)) {
+          console.error("[analyze] Gemini call failed:", err);
+          throw new AnalyzeError("failed", MESSAGES.failed);
+        }
+        const wait = RETRY_DELAYS_MS[attempt];
+        if (wait === undefined || Date.now() + wait >= deadline) {
+          console.warn(`[analyze] Gemini still busy after ${attempt + 1} attempt(s), giving up`);
+          throw new AnalyzeError("busy", MESSAGES.busy);
+        }
+        console.warn(`[analyze] Gemini busy (${(err as ApiError).status}), retrying in ${wait}ms: ${(err as ApiError).message.slice(0, 300)}`);
+        await new Promise((r) => setTimeout(r, wait));
+      }
     }
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -189,11 +209,14 @@ export async function analyzeDeal(
   const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
 
   const ai = new GoogleGenAI({ apiKey });
-  const response = await withRetry(() =>
+  const response = await withTimeoutAndRetry((abortSignal) =>
     ai.models.generateContent({
       model,
       contents: `Brand's message:\n"""\n${message}\n"""`,
       config: {
+        abortSignal,
+        // Pulling terms out of a message needs little reasoning. Default thinking took 25s+ per call.
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         systemInstruction: systemPrompt(today),
         responseMimeType: "application/json",
         responseSchema: RESPONSE_SCHEMA,
@@ -201,10 +224,13 @@ export async function analyzeDeal(
     })
   );
 
-  const raw = response.text;
-  if (!raw) throw new Error("Gemini returned an empty response.");
-
-  const parsed = JSON.parse(raw) as DealAnalysis;
+  let parsed: DealAnalysis;
+  try {
+    parsed = JSON.parse(response.text ?? "") as DealAnalysis;
+  } catch {
+    console.error("[analyze] Gemini returned text that is not valid JSON:", response.text?.slice(0, 200));
+    throw new AnalyzeError("failed", MESSAGES.failed);
+  }
   parsed.deliverables ??= [];
   parsed.risks ??= [];
   parsed.missing ??= [];
