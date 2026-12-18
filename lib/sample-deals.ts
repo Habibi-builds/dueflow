@@ -2,6 +2,7 @@
 // Dates are set relative to today so the overdue deal is always 3 days late.
 
 import type { DealAnalysis } from "./analysis-types";
+import type { SavedDraft } from "./draft-types";
 import { addDays } from "./dates";
 
 export type DealStatus = "new_offer" | "active" | "invoiced" | "paid";
@@ -31,6 +32,8 @@ export type Deal = {
   source?: "sample" | "user";
   message?: string;
   analysis?: DealAnalysis;
+  /** The last reply drafted on the review page before saving. */
+  draft?: SavedDraft;
 };
 
 export const SAMPLE_BRIEF =

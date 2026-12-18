@@ -201,12 +201,17 @@ const fixtures: { text: string; result: (today: string) => DealAnalysis }[] = [
   },
 ];
 
-/** Saved result for a known message, or an honest placeholder for anything else. */
+export const PRACTICE_SUMMARY =
+  "Practice mode: this is not a real analysis. Dueflow only has saved results for its sample messages, so nothing in this message was checked.";
+
+/** True when mock mode has a saved result for this exact message. */
+export function hasMockResult(message: string): boolean {
+  return fixtures.some((f) => norm(f.text) === norm(message));
+}
+
+/** Saved result for a known message, or a practice placeholder that claims nothing about the text. */
 export function mockAnalysis(message: string, today: string): DealAnalysis {
   const hit = fixtures.find((f) => norm(f.text) === norm(message));
   if (hit) return hit.result(today);
-  return {
-    ...base,
-    summary: "Mock mode is on, so this is a placeholder result, not a real reading of your message.",
-  };
+  return { ...base, summary: PRACTICE_SUMMARY };
 }

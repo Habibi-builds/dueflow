@@ -4,6 +4,7 @@
 // Every access is wrapped in try/catch: private mode or full storage must never crash the page.
 
 import type { DealAnalysis } from "./analysis-types";
+import type { SavedDraft } from "./draft-types";
 import type { Channel, Deal, Deliverable } from "./sample-deals";
 
 const DEALS_KEY = "dueflow.deals.v1";
@@ -118,7 +119,8 @@ export function dealFromAnalysis(
   a: DealAnalysis,
   deliverables: string[],
   message: string,
-  today: string
+  today: string,
+  draft?: SavedDraft | null
 ): Deal {
   const id = `deal-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   const tasks: Deliverable[] = deliverables.map((task) => ({ task, due: a.deadline_date, done: false }));
@@ -135,5 +137,6 @@ export function dealFromAnalysis(
     source: "user",
     message,
     analysis: a,
+    ...(draft ? { draft } : {}),
   };
 }

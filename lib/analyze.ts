@@ -9,10 +9,11 @@
 
 import type { DealAnalysis, DroppedRisk } from "./analysis-types";
 import { AnalyzeError, MESSAGES, withTimeoutAndRetry } from "./ai/errors";
-import { callGemini, geminiModel } from "./ai/gemini";
-import { MOCK_DELAY_MS, mockAnalysis } from "./ai/mock";
+import { ANALYSIS_GEMINI_SCHEMA, callGemini, geminiModel } from "./ai/gemini";
+import { hasMockResult, MOCK_DELAY_MS, mockAnalysis } from "./ai/mock";
 import { callOpenRouter, openRouterModel } from "./ai/openrouter";
-import { parseModelJson, ShapeError, validateAnalysis } from "./ai/schema";
+import { systemPrompt, userMessage } from "./ai/prompt";
+import { ANALYSIS_JSON_SCHEMA, parseModelJson, ShapeError, validateAnalysis } from "./ai/schema";
 import { verifyRiskQuotes } from "./ai/verify";
 
 export type { DealAnalysis, DroppedRisk, Risk, Severity } from "./analysis-types";
@@ -32,8 +33,13 @@ async function rawAnalysis(provider: ProviderName, message: string, today: strin
     await new Promise((r) => setTimeout(r, MOCK_DELAY_MS));
     return mockAnalysis(message, today);
   }
-  const call = provider === "gemini" ? callGemini : callOpenRouter;
-  const text = await withTimeoutAndRetry(provider, (signal) => call(message, today, signal));
+  const system = systemPrompt(today);
+  const user = userMessage(message);
+  const text = await withTimeoutAndRetry(provider, (signal) =>
+    provider === "gemini"
+      ? callGemini({ system, user, schema: ANALYSIS_GEMINI_SCHEMA }, signal)
+      : callOpenRouter({ system, user, schemaName: "deal_analysis", schema: ANALYSIS_JSON_SCHEMA }, signal)
+  );
   return parseModelJson(text);
 }
 
@@ -53,6 +59,8 @@ export async function analyzeDeal(
     }
     throw err;
   }
+
+  if (provider === "mock" && !hasMockResult(message)) analysis.practice = true;
 
   const checked = verifyRiskQuotes(analysis, message);
   return { ...checked, provider, model };

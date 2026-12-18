@@ -117,3 +117,41 @@
 - Severity matching was case-sensitive ("HIGH" counted as medium). Fixed.
 - The placeholder result for unknown text still shows "terms look clear" and "nothing missing", because those are the page's standard empty-state lines. Turn mock off for the real demo.
 - OpenRouter has not been called live yet. Whether strict mode accepts the nullable type arrays is still unconfirmed; the shape check covers it either way.
+
+## 2026-12-18 · 08 · Practice-mode fix and reply drafter
+
+**Prompt:** In mock mode, the placeholder for unknown text must say "Practice mode: this is not a real analysis" and must not claim the terms look clear or nothing is missing. Then build the reply drafter (API, Negotiate panel, tones, typing, Copy/WhatsApp/Try again, Accept as is, save the last draft). Mock mode only.
+
+**Built:**
+- **Practice mode:** unknown text now gets the summary "Practice mode: this is not a real analysis…" and a `practice` flag. The review page then says "Not checked" instead of "terms look clear" or "nothing missing", and the message card says "Not read".
+- Shared AI plumbing: the OpenRouter and Gemini calls now take any prompt and schema, so the drafter reuses the same provider switch, 25s limit, retries and error codes. The Gemini analyze schema is unchanged.
+- **`POST /api/draft`:** takes `{ kind, tone, deal, risks, missing }` and returns `{ message, addresses }`. The request is checked (kinds and tones, sizes capped).
+- **`checkDraft`** (the drafter's check-the-agent step):
+  - Removes em dashes, the "hope this message finds you well" opener, name placeholders, and a sign-off left on its own.
+  - `addresses` keeps only titles of risks we actually sent, and "accept" replies always have none.
+  - Logs replies over 90 words.
+- **Mock replies:** brief A and the "Try a sample" text, 4 tones each, built from the deal as edited. Accept replies work for any deal. Other negotiations get an honest practice placeholder.
+- **Negotiate panel:**
+  - Slides in from the right (300ms, ease-out, no bounce).
+  - Tone buttons (Professional, Friendly, Firm, Pidgin); it opens on Pidgin when the brand wrote in Pidgin.
+  - The reply types out at 40 chars/sec, and a click skips. Reduced motion shows it at once.
+  - "This reply asks about", Copy, Open in WhatsApp, Try again, and "Accept as is" / "Negotiate instead".
+  - Escape or clicking outside closes it.
+- Saving a deal also saves the last draft (`deal.draft`: kind, tone, message, addresses, time).
+- `npm run test:draft` (mock) and `npm run test:draft:live`.
+
+**Checks (no live API):**
+- `test:draft` 10/10: under 90 words, no em dashes or banned words, fee included, addresses correct, accept replies with no questions. `test:analyze` is still 5/5.
+- Checker against a bad reply: dash, opener and placeholder removed; a made-up and a duplicate address dropped; a 402 maps to `quota`.
+- Browser, AI_MOCK=true with no route mocking:
+  - Panel slides 1440→980px in about 285ms.
+  - About 40 chars/sec typing, and click-to-skip works.
+  - Tone switching produces new drafts. Accept as is has no "?".
+  - Copy matches the draft, and the WhatsApp link decodes to it.
+  - Try again and Escape work, and the saved deal has the draft.
+  - The practice wording is right, the panel fills a 390px phone, and no requests left localhost.
+
+**Bugs:**
+- The mock accept reply said "by before Friday". Fixed the deadline wording.
+- Removing a "[Your Name]" placeholder left a hanging "Best,". Now stripped.
+- The shared retry code logged drafts as `[analyze]`. Now `[ai]`.

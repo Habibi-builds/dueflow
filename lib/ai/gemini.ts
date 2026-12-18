@@ -1,8 +1,7 @@
-// Gemini provider. Returns the model's raw JSON; checking happens in lib/analyze.ts.
+// Gemini provider (fallback). Returns the model's raw JSON; checking happens in the caller.
 
 import { ApiError, GoogleGenAI, ThinkingLevel, Type, type Schema } from "@google/genai";
 import { ProviderError } from "./errors";
-import { systemPrompt, userMessage } from "./prompt";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
@@ -16,7 +15,7 @@ const FIELDS = [
   "usage_rights_text", "revisions_text", "risks", "missing", "summary",
 ];
 
-const RESPONSE_SCHEMA: Schema = {
+export const ANALYSIS_GEMINI_SCHEMA: Schema = {
   type: Type.OBJECT,
   properties: {
     brand: str("Brand or company name, as written. Null if not named."),
@@ -75,22 +74,23 @@ const RESPONSE_SCHEMA: Schema = {
   propertyOrdering: FIELDS,
 };
 
-export async function callGemini(message: string, today: string, signal: AbortSignal): Promise<string> {
+export type GeminiRequest = { system: string; user: string; schema: Schema };
+
+export async function callGemini(req: GeminiRequest, signal: AbortSignal): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new ProviderError(0, "GEMINI_API_KEY is not set. Add it to .env.local.", false);
-  const model = geminiModel();
 
   try {
     const response = await new GoogleGenAI({ apiKey }).models.generateContent({
-      model,
-      contents: userMessage(message),
+      model: geminiModel(),
+      contents: req.user,
       config: {
         abortSignal: signal,
         // Pulling terms out of a message needs little reasoning. Default thinking took 25s+ per call.
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        systemInstruction: systemPrompt(today),
+        systemInstruction: req.system,
         responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA,
+        responseSchema: req.schema,
       },
     });
     return response.text ?? "";

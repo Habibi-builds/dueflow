@@ -15,7 +15,7 @@ A brand sends a creator a deal on WhatsApp, Instagram or email, in English or Pi
 
 All data in this project is sample data. There is no real personal information.
 
-**Status:** early build. Paste a brand's message on Deals and tap Analyze deal. Dueflow reads it, highlights the risky lines, and lets you edit the terms before saving the deal as a new offer. Saved deals are kept in your browser (localStorage) next to the sample deals. There is no database yet.
+**Status:** early build. Paste a brand's message on Deals and tap Analyze deal. Dueflow reads it, highlights the risky lines, and lets you edit the terms. Tap Negotiate to get a reply in your voice, in a professional, friendly, firm or Pidgin tone, ready to copy or open in WhatsApp. You can then save the deal as a new offer, along with the last reply you drafted. Saved deals are kept in your browser (localStorage) next to the sample deals. There is no database yet.
 
 ## How to run it
 
@@ -42,11 +42,13 @@ Values for `.env.local`:
 | `GEMINI_API_KEY` | Google Gemini key, for the fallback provider. Server only. |
 | `GEMINI_MODEL` | Defaults to `gemini-3.8-flash`. |
 
-To test the deal analyzer against 5 sample briefs:
+To test the AI features:
 
 ```bash
-npm run test:analyze         # mock mode, no API calls
-npm run test:analyze:live    # calls the real AI provider (uses credits)
+npm run test:analyze         # deal analyzer, mock mode, no API calls
+npm run test:analyze:live    # deal analyzer, real AI provider (uses credits)
+npm run test:draft           # reply drafter, mock mode, no API calls
+npm run test:draft:live      # reply drafter, real AI provider (uses credits)
 ```
 
 Never commit `.env.local` or any other `.env` file. Only `.env.example` belongs in git.
@@ -56,8 +58,9 @@ Never commit `.env.local` or any other `.env` file. Only `.env.example` belongs 
 - **Claude Code** (Anthropic) wrote the code with us during the hackathon. Every step is logged in [DEVLOG.md](DEVLOG.md).
 - **Claude Haiku 5.5 via OpenRouter** (`anthropic/claude-haiku-5.5`) does the AI work inside the app by default. It reads a brand's message and returns the deal as structured JSON, using a fixed schema. It is called only from server routes in `app/api/*`, using plain `fetch`.
 - **Gemini API** (Google, `gemini-3.8-flash`) is the fallback provider. Set `AI_PROVIDER=gemini`.
-- **Mock mode** (`AI_MOCK=true`) returns hand-written results for the 5 test briefs and the "Try a sample" text, so development doesn't spend API credits.
-- **Checking the agent:** the AI's output is checked before it's used. Whichever provider answered, the shape is validated first. Every risk the AI flags must quote the brand's message word for word. Any risk whose quote isn't really in the message is dropped and logged (`verifyRiskQuotes` in `lib/ai/verify.ts`).
+- The same provider also drafts replies to brands (`POST /api/draft`), in 4 tones.
+- **Mock mode** (`AI_MOCK=true`) returns hand-written results for the 5 test briefs and the "Try a sample" text, plus replies for brief A and the sample, so development doesn't spend API credits. For any other message it gives a placeholder that says plainly it is not a real analysis.
+- **Checking the agent:** the AI's output is checked before it's used. Whichever provider answered, the shape is validated first. Every risk the AI flags must quote the brand's message word for word. Any risk whose quote isn't really in the message is dropped and logged (`verifyRiskQuotes` in `lib/ai/verify.ts`). Draft replies are checked too (`checkDraft` in `lib/draft.ts`). Em dashes, "hope this message finds you well" and name placeholders are removed. A reply can only claim to cover risks that were actually flagged, and an "accept" reply covers none.
 
 ## Open-source code used
 

@@ -29,6 +29,8 @@ export type DealAnalysis = {
   risks: Risk[];
   missing: string[];
   summary: string;
+  /** Set only by mock mode for messages it has no saved result for. Nothing was actually read. */
+  practice?: boolean;
 };
 
 export type DroppedRisk = { title: string; quote: string };

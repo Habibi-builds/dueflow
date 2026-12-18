@@ -12,13 +12,14 @@ const MARK: Record<Risk["severity"], { base: string; active: string }> = {
 };
 
 type Props = {
+  practice?: boolean;
   message: string;
   risks: Risk[];
   active: number | null;
   onActive: (risk: number | null) => void;
 };
 
-export default function OriginalMessage({ message, risks, active, onActive }: Props) {
+export default function OriginalMessage({ message, risks, active, onActive, practice = false }: Props) {
   const segments = useMemo(() => highlightSegments(message, risks.map((r) => r.quote)), [message, risks]);
   const highlighted = segments.filter((s) => s.risk !== null).length;
 
@@ -49,9 +50,11 @@ export default function OriginalMessage({ message, risks, active, onActive }: Pr
         )}
       </p>
       <p className="mt-4 text-[13px] text-ink-secondary">
-        {highlighted
-          ? `${plural(highlighted, "line")} highlighted. Hover or tap one to see why.`
-          : "Nothing highlighted. No risky lines found."}
+        {practice
+          ? "Not read. Practice mode only knows its sample messages."
+          : highlighted
+            ? `${plural(highlighted, "line")} highlighted. Hover or tap one to see why.`
+            : "Nothing highlighted. No risky lines found."}
       </p>
     </section>
   );

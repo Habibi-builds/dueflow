@@ -5,8 +5,7 @@
 // - require_parameters routes only to endpoints that support structured outputs.
 
 import { ProviderError } from "./errors";
-import { JSON_ONLY_RULE, systemPrompt, userMessage } from "./prompt";
-import { ANALYSIS_JSON_SCHEMA } from "./schema";
+import { JSON_ONLY_RULE } from "./prompt";
 
 export const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-haiku-5.5";
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
@@ -20,7 +19,10 @@ type ChatResponse = {
   error?: { code?: number | string; message?: string };
 };
 
-export async function callOpenRouter(message: string, today: string, signal: AbortSignal): Promise<string> {
+/** A provider-neutral request: instructions, the user turn, and the JSON Schema the reply must match. */
+export type JsonRequest = { system: string; user: string; schemaName: string; schema: object };
+
+export async function callOpenRouter(req: JsonRequest, signal: AbortSignal): Promise<string> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) throw new ProviderError(0, "OPENROUTER_API_KEY is not set. Add it to .env.local.", false);
 
@@ -35,12 +37,12 @@ export async function callOpenRouter(message: string, today: string, signal: Abo
     body: JSON.stringify({
       model: openRouterModel(),
       messages: [
-        { role: "system", content: `${systemPrompt(today)}\n\n${JSON_ONLY_RULE}` },
-        { role: "user", content: userMessage(message) },
+        { role: "system", content: `${req.system}\n\n${JSON_ONLY_RULE}` },
+        { role: "user", content: req.user },
       ],
       response_format: {
         type: "json_schema",
-        json_schema: { name: "deal_analysis", strict: true, schema: ANALYSIS_JSON_SCHEMA },
+        json_schema: { name: req.schemaName, strict: true, schema: req.schema },
       },
       provider: { require_parameters: true },
       reasoning: { enabled: false },

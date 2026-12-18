@@ -3,7 +3,8 @@
 import { motion, MotionConfig } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { DraftRequest, SavedDraft } from "@/lib/draft-types";
 import {
   clearPendingReview,
   dealFromAnalysis,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/store";
 import SectionLabel from "../SectionLabel";
 import DealFields, { type Draft } from "./DealFields";
+import NegotiatePanel from "./NegotiatePanel";
 import OriginalMessage from "./OriginalMessage";
 import RiskCards from "./RiskCards";
 
@@ -28,6 +30,31 @@ export default function ReviewDeal({ today }: { today: string }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [lastDraft, setLastDraft] = useState<SavedDraft | null>(null);
+  const closePanel = useCallback(() => setPanelOpen(false), []);
+
+  // What the drafter needs, built from the fields as edited.
+  const draftBase = useMemo<Omit<DraftRequest, "kind" | "tone"> | null>(() => {
+    if (!draft) return null;
+    return {
+      deal: {
+        brand: draft.brand,
+        contact_name: draft.contact_name,
+        deliverables: splitDeliverables(draft.deliverablesText),
+        fee_total: draft.fee_total,
+        upfront_amount: draft.upfront_amount,
+        balance_amount: draft.balance_amount,
+        deadline_text: draft.deadline_text,
+        deadline_date: draft.deadline_date,
+        payment_terms_text: draft.payment_terms_text,
+        usage_rights_text: draft.usage_rights_text,
+        revisions_text: draft.revisions_text,
+      },
+      risks: draft.risks,
+      missing: draft.practice ? [] : draft.missing,
+    };
+  }, [draft]);
 
   useEffect(() => {
     const r = getPendingReview();
@@ -55,8 +82,7 @@ export default function ReviewDeal({ today }: { today: string }) {
   function save() {
     if (!review || !draft) return;
     const { deliverablesText, ...analysis } = draft;
-    const deliverables = deliverablesText.split(",").map((s) => s.trim()).filter(Boolean);
-    const deal = dealFromAnalysis(analysis, deliverables, review.message, today);
+    const deal = dealFromAnalysis(analysis, splitDeliverables(deliverablesText), review.message, today, lastDraft);
     if (!saveUserDeal(deal)) {
       setSaveError("Your browser blocked saving. Turn off private mode and try again.");
       return;
@@ -69,7 +95,7 @@ export default function ReviewDeal({ today }: { today: string }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <OriginalMessage message={review.message} risks={draft.risks} active={active} onActive={setActive} />
+        <OriginalMessage message={review.message} risks={draft.risks} active={active} onActive={setActive} practice={draft.practice} />
 
         <div className="flex flex-col gap-6">
           <motion.section
@@ -86,11 +112,13 @@ export default function ReviewDeal({ today }: { today: string }) {
 
           <DealFields draft={draft} onChange={(patch) => setDraft((d) => (d ? { ...d, ...patch } : d))} />
 
-          <RiskCards risks={draft.risks} active={active} onActive={setActive} />
+          <RiskCards risks={draft.risks} active={active} onActive={setActive} practice={draft.practice} />
 
           <section>
             <SectionLabel>Missing from this deal</SectionLabel>
-            {draft.missing.length === 0 ? (
+            {draft.practice ? (
+              <p className="mt-3 text-[14px] text-[#92400e]">Not checked in practice mode.</p>
+            ) : draft.missing.length === 0 ? (
               <p className="mt-3 text-[14px] text-ink-secondary">Nothing important is missing.</p>
             ) : (
               <ul className="mt-3 flex flex-col gap-1.5">
@@ -106,16 +134,13 @@ export default function ReviewDeal({ today }: { today: string }) {
 
           <div className="flex flex-col-reverse gap-3 border-t border-card-border pt-5 sm:flex-row sm:items-center sm:justify-end">
             {saveError && <p role="alert" className="text-[14px] font-medium text-[#b91c1c] sm:mr-auto">{saveError}</p>}
-            <div className="flex flex-col items-stretch sm:items-end">
-              <button
-                type="button"
-                disabled
-                aria-describedby="negotiate-note"
-                className="cursor-not-allowed rounded-lg border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink-secondary opacity-60"
-              >
-                Negotiate
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setPanelOpen(true)}
+              className="rounded-lg border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Negotiate
+            </button>
             <button
               type="button"
               onClick={save}
@@ -124,11 +149,25 @@ export default function ReviewDeal({ today }: { today: string }) {
               Save as new offer
             </button>
           </div>
-          <p id="negotiate-note" className="-mt-4 text-right text-[12px] text-ink-secondary">
-            Negotiate is coming next.
-          </p>
+          {lastDraft && (
+            <p className="-mt-4 text-right text-[12px] text-ink-secondary">Your last reply draft is saved with the deal.</p>
+          )}
         </div>
       </div>
+      {draftBase && (
+        <NegotiatePanel
+          open={panelOpen}
+          onClose={closePanel}
+          brand={draft.brand}
+          base={draftBase}
+          defaultTone={draft.language === "pidgin" ? "pidgin" : "professional"}
+          onDraft={setLastDraft}
+        />
+      )}
     </MotionConfig>
   );
+}
+
+function splitDeliverables(text: string): string[] {
+  return text.split(",").map((s) => s.trim()).filter(Boolean);
 }

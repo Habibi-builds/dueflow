@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "test:analyze": "tsx scripts/test-analyze.ts",
-    "test:analyze:live": "tsx scripts/test-analyze.ts --live"
+    "test:analyze:live": "tsx scripts/test-analyze.ts --live",
+    "test:draft": "tsx scripts/test-draft.ts",
+    "test:draft:live": "tsx scripts/test-draft.ts --live"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

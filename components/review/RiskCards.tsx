@@ -8,13 +8,17 @@ import StatusPill from "../StatusPill";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const ACTIVE_BORDER: Record<Risk["severity"], string> = { high: "border-[#b91c1c]", medium: "border-[#92400e]" };
 
-type Props = { risks: Risk[]; active: number | null; onActive: (risk: number | null) => void };
+type Props = { risks: Risk[]; active: number | null; onActive: (risk: number | null) => void; practice?: boolean };
 
-export default function RiskCards({ risks, active, onActive }: Props) {
+export default function RiskCards({ risks, active, onActive, practice = false }: Props) {
   return (
     <section>
       <SectionLabel>Worth clarifying before you accept</SectionLabel>
-      {risks.length === 0 ? (
+      {practice ? (
+        <p className="mt-3 rounded-card border border-[#fef3c7] bg-[#fef3c7] px-4 py-3 text-[14px] text-[#92400e]">
+          Not checked. Practice mode doesn&apos;t read new messages, so it can&apos;t say whether these terms are safe.
+        </p>
+      ) : risks.length === 0 ? (
         <p className="mt-3 rounded-card border border-card-border bg-card px-4 py-3 text-[14px] text-ink-secondary">
           Nothing worrying here. The terms look clear.
         </p>
