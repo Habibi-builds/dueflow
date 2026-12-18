@@ -1,0 +1,74 @@
+﻿"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { getSampleDeals, type Deal } from "@/lib/sample-deals";
+import { loadUserDeals, mergeDeals } from "@/lib/store";
+import { todayInLagos } from "@/lib/dates";
+import { getToday, setDemoDate } from "@/lib/demo-date";
+import { buildInvoice } from "@/lib/invoice";
+import { formatNaira } from "@/lib/format";
+import { markDealPaid } from "@/lib/payment-actions";
+import { SAMPLE_ALERTS } from "@/lib/ai/match-alert-mock";
+import type { AlertMatch } from "@/lib/payments-types";
+import PaymentRow from "./PaymentRow";
+
+const button = "rounded-lg border border-card-border bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50 focus-visible:outline-primary";
+
+export default function PaymentsPage() {
+  const [deals, setDeals] = useState<Deal[]>([]);
+  const [today, setToday] = useState("");
+  const [ready, setReady] = useState(false);
+  const [justPaid, setJustPaid] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const [match, setMatch] = useState<AlertMatch | null>(null);
+  const [matching, setMatching] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => {
+    function refresh() { pending.current?.abort(); setMatching(false);
+      // Anchor fictional sample due dates to the real date, never the demo override.
+      setDeals(mergeDeals(getSampleDeals(todayInLagos()), loadUserDeals()));
+      setToday(getToday()); setReady(true); setMatch(null);
+    }
+    refresh();
+    window.addEventListener("storage", refresh);
+    return () => { window.removeEventListener("storage", refresh); pending.current?.abort(); };
+  }, []);
+  const listed = deals.filter(d => d.status === "invoiced" || d.status === "paid");
+  function changeDate(value: string | null) {
+    if (!setDemoDate(value)) { setFeedback("Could not save the demo date. Check the date and browser storage."); return; }
+    setToday(getToday()); setFeedback(value ? "Demo date saved. Only this payments page uses it for now." : "Demo date reset to today in Lagos.");
+  }
+  function paid(deal: Deal) {
+    const updated = markDealPaid(deal, today);
+    if (!updated) { setFeedback("Payment was not saved. Check the fee and browser storage, then try again."); return; }
+    setDeals(current => current.map(d => d.id === updated.id ? updated : d));
+    setJustPaid(updated.id); setMatch(null); setFeedback(`${deal.brand} marked as paid. Saved in this browser.`);
+    pending.current?.abort(); setMatching(false);
+  }
+  async function findMatch() {
+    pending.current?.abort(); const controller = new AbortController(); pending.current = controller;
+    setMatching(true); setMatch(null); setFeedback("");
+    const invoices = listed.filter(d => d.status === "invoiced").flatMap(d => {
+      const invoice = buildInvoice(d, d.invoicedOn);
+      return invoice.balance !== null && invoice.balance > 0 ? [{ id: d.id, number: invoice.number, brand: d.brand, balance: invoice.balance }] : [];
+    });
+    try {
+      const response = await fetch("/api/match-alert", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ text, invoices }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not match this alert.");
+      if (!controller.signal.aborted) setMatch(data);
+    } catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setFeedback(error instanceof Error ? error.message : "Could not match this alert."); }
+    finally { if (pending.current === controller) setMatching(false); }
+  }
+  function updateText(value: string) { pending.current?.abort(); setMatching(false); setText(value); setMatch(null); }
+  return <div className="mx-auto max-w-[1100px] space-y-6 p-4 md:p-8">
+    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-[28px] font-bold">Payments</h1><p className="mt-1 text-sm text-ink-secondary">Match sample alerts and follow up on money owed.</p></div><span className="rounded-lg border border-card-border bg-white px-3 py-2 text-sm text-ink-secondary">Today {today || "..."}</span></header>
+    <section className="rounded-xl border border-card-border bg-white p-5"><h2 className="text-base font-bold">Paste a bank alert</h2><p className="mt-1 text-sm text-ink-secondary">Demo only. Use fictional bank alerts, never real account details.</p><label htmlFor="bank-alert" className="sr-only">Sample bank alert text</label><textarea id="bank-alert" maxLength={8000} value={text} onChange={event => updateText(event.target.value)} className="mt-4 min-h-[150px] w-full rounded-lg border border-card-border p-3 text-[15px] focus:outline-primary" placeholder="Paste a sample credit alert here" /><div className="mt-3 flex flex-wrap gap-2"><button className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50" disabled={!ready || matching || !text.trim()} onClick={findMatch}>{matching ? "Matching alert..." : "Match"}</button><button className={button} onClick={() => updateText(SAMPLE_ALERTS.matching)}>Try Ajo Circle alert</button><button className={button} onClick={() => updateText(SAMPLE_ALERTS.unmatched)}>Try unmatched alert</button></div>
+      {match && <div className="mt-4 rounded-lg border border-card-border p-4" role="status">{match.invoice ? <><p className="font-semibold">Matched to {match.invoice.number}, {match.invoice.brand}. Mark as paid?</p><p className="mt-1 text-sm text-ink-secondary">{formatNaira(match.amount!)}. {match.reason}</p><button className={`${button} mt-3`} onClick={() => { const deal = deals.find(d => d.id === match.invoice?.id); if (deal) paid(deal); }}>Mark as paid</button></> : <p>{match.reason}</p>}</div>}
+    </section>
+    <section className="flex flex-wrap items-end gap-3 rounded-xl border border-card-border bg-white p-5"><label htmlFor="demo-date" className="text-sm font-semibold">Pretend today is<input id="demo-date" type="date" value={today} disabled={!ready} onChange={event => { if (event.target.value) changeDate(event.target.value); }} className="mt-2 block rounded-lg border border-card-border bg-white px-3 py-2 text-sm font-normal" /></label><button className={button} disabled={!ready} onClick={() => changeDate(null)}>Reset</button><p className="w-full text-xs text-ink-secondary">Sample due dates stay fixed while you move through reminder stages.</p></section>
+    <p role="status" className="text-sm text-ink-secondary">{feedback}</p>
+    <section aria-label="Invoiced deals" className="space-y-4"><h2 className="text-[13px] font-semibold uppercase tracking-[.6px] text-ink-secondary">Invoiced deals</h2>{!ready ? <p role="status" className="text-sm">Loading payments...</p> : listed.length === 0 ? <p className="text-sm text-ink-secondary">No invoiced deals yet.</p> : listed.map(deal => <PaymentRow key={`${deal.id}:${today}:${deal.status}`} deal={deal} today={today} onPaid={paid} justPaid={justPaid === deal.id} />)}</section>
+  </div>;
+}
