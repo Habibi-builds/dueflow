@@ -6,6 +6,7 @@
 import { existsSync } from "node:fs";
 import type { DealAnalysis } from "../lib/analysis-types";
 import { TEST_BRIEFS } from "../lib/ai/briefs";
+import { normalizeWhatsApp } from "../lib/contact";
 import { todayInLagos } from "../lib/dates";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -22,6 +23,10 @@ const EXTRA: Partial<Record<string, Extra>> = {
   },
   D: { label: "fee listed as missing", check: (a) => a.missing.some((m) => /fee|rate|budget|pay|amount|price/i.test(m)) },
   E: { label: "no high risks", check: (a) => !a.risks.some((r) => r.severity === "high") },
+  F: {
+    label: "phone + email extracted",
+    check: (a) => normalizeWhatsApp(a.brand_phone ?? "").ok && a.brand_email === "partnerships@glowlab.example",
+  },
 };
 
 const mark = (ok: boolean) => (ok ? "PASS" : "FAIL");

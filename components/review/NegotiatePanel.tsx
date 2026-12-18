@@ -25,9 +25,13 @@ type Props = {
   base: Omit<DraftRequest, "kind" | "tone">;
   defaultTone: DraftTone;
   onDraft: (draft: SavedDraft) => void;
+  /** Brand's number normalised for wa.me, or null. */
+  whatsapp: string | null;
+  email: string | null;
+  onAddNumber: () => void;
 };
 
-export default function NegotiatePanel({ open, onClose, brand, base, defaultTone, onDraft }: Props) {
+export default function NegotiatePanel({ open, onClose, brand, base, defaultTone, onDraft, whatsapp, email, onAddNumber }: Props) {
   const [kind, setKind] = useState<DraftKind>("negotiate");
   const [tone, setTone] = useState<DraftTone>(defaultTone);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -128,6 +132,12 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
   }
 
   const riskFor = (title: string): Risk | undefined => base.risks.find((r) => r.title === title);
+
+  const text = result ? encodeURIComponent(result.message) : "";
+  // With a number, wa.me opens that exact chat; without one, WhatsApp asks which chat.
+  const whatsappHref = result ? (whatsapp ? `https://wa.me/${whatsapp}?text=${text}` : `https://wa.me/?text=${text}`) : undefined;
+  const subject = brand ? `About the ${brand} offer` : "About your offer";
+  const mailHref = result && email ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${text}` : undefined;
 
   return (
     <AnimatePresence>
@@ -248,7 +258,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                   {copied ? "Copied" : "Copy"}
                 </button>
                 <a
-                  href={result ? `https://wa.me/?text=${encodeURIComponent(result.message)}` : undefined}
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-disabled={!result}
@@ -256,8 +266,19 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                     result ? "" : "pointer-events-none opacity-50"
                   }`}
                 >
-                  Open in WhatsApp
+                  {whatsapp ? "Open in WhatsApp" : "Open WhatsApp (choose chat)"}
                 </a>
+                {email && (
+                  <a
+                    href={mailHref}
+                    aria-disabled={!result}
+                    className={`rounded-lg border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      result ? "" : "pointer-events-none opacity-50"
+                    }`}
+                  >
+                    Send by email
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={() => generate(kind, tone)}
@@ -267,14 +288,25 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                   Try again
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() => switchKind(kind === "negotiate" ? "accept" : "negotiate")}
-                disabled={loading}
-                className="mt-3 text-[13px] font-medium text-ink-secondary underline underline-offset-2 transition-colors duration-200 hover:text-ink disabled:opacity-50"
-              >
-                {kind === "negotiate" ? "Accept as is" : "Negotiate instead"}
-              </button>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <button
+                  type="button"
+                  onClick={() => switchKind(kind === "negotiate" ? "accept" : "negotiate")}
+                  disabled={loading}
+                  className="text-[13px] font-medium text-ink-secondary underline underline-offset-2 transition-colors duration-200 hover:text-ink disabled:opacity-50"
+                >
+                  {kind === "negotiate" ? "Accept as is" : "Negotiate instead"}
+                </button>
+                {!whatsapp && (
+                  <button
+                    type="button"
+                    onClick={onAddNumber}
+                    className="text-[13px] font-medium text-ink-secondary underline underline-offset-2 transition-colors duration-200 hover:text-ink"
+                  >
+                    Add their number
+                  </button>
+                )}
+              </div>
             </footer>
           </motion.aside>
         </>

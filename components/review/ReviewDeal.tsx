@@ -4,6 +4,7 @@ import { motion, MotionConfig } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { isValidEmail, normalizeWhatsApp } from "@/lib/contact";
 import type { DraftRequest, SavedDraft } from "@/lib/draft-types";
 import {
   clearPendingReview,
@@ -34,6 +35,21 @@ export default function ReviewDeal({ today }: { today: string }) {
   const [lastDraft, setLastDraft] = useState<SavedDraft | null>(null);
   const closePanel = useCallback(() => setPanelOpen(false), []);
 
+  // Usable contact details: a valid number (normalised for wa.me) and a valid email, else null.
+  const phoneCheck = draft?.brand_phone?.trim() ? normalizeWhatsApp(draft.brand_phone) : null;
+  const whatsapp = phoneCheck?.ok ? phoneCheck.number : null;
+  const email = draft?.brand_email?.trim() && isValidEmail(draft.brand_email) ? draft.brand_email.trim() : null;
+
+  /** "Add their number" in the panel: close it, then take the user to the field. */
+  const addNumber = useCallback(() => {
+    setPanelOpen(false);
+    setTimeout(() => {
+      const field = document.getElementById("f-whatsapp");
+      field?.scrollIntoView({ block: "center", behavior: "smooth" });
+      field?.focus({ preventScroll: true });
+    }, 320);
+  }, []);
+
   // What the drafter needs, built from the fields as edited.
   const draftBase = useMemo<Omit<DraftRequest, "kind" | "tone"> | null>(() => {
     if (!draft) return null;
@@ -59,7 +75,15 @@ export default function ReviewDeal({ today }: { today: string }) {
   useEffect(() => {
     const r = getPendingReview();
     setReview(r);
-    if (r) setDraft({ ...r.analysis, deliverablesText: r.analysis.deliverables.map(deliverableLabel).join(", ") });
+    if (r) {
+      setDraft({
+        ...r.analysis,
+        // Reviews saved before contact fields existed won't have them.
+        brand_phone: r.analysis.brand_phone ?? null,
+        brand_email: r.analysis.brand_email ?? null,
+        deliverablesText: r.analysis.deliverables.map(deliverableLabel).join(", "),
+      });
+    }
   }, []);
 
   if (review === undefined) return null;
@@ -81,8 +105,18 @@ export default function ReviewDeal({ today }: { today: string }) {
 
   function save() {
     if (!review || !draft) return;
+    if (phoneCheck && !phoneCheck.ok) {
+      setSaveError("Fix the WhatsApp number or clear it before saving.");
+      document.getElementById("f-whatsapp")?.focus();
+      return;
+    }
+    if (draft.brand_email?.trim() && !email) {
+      setSaveError("Fix the email or clear it before saving.");
+      document.getElementById("f-email")?.focus();
+      return;
+    }
     const { deliverablesText, ...analysis } = draft;
-    const deal = dealFromAnalysis(analysis, splitDeliverables(deliverablesText), review.message, today, lastDraft);
+    const deal = dealFromAnalysis(analysis, splitDeliverables(deliverablesText), review.message, today, lastDraft, { whatsapp, email });
     if (!saveUserDeal(deal)) {
       setSaveError("Your browser blocked saving. Turn off private mode and try again.");
       return;
@@ -162,6 +196,9 @@ export default function ReviewDeal({ today }: { today: string }) {
           base={draftBase}
           defaultTone={draft.language === "pidgin" ? "pidgin" : "professional"}
           onDraft={setLastDraft}
+          whatsapp={whatsapp}
+          email={email}
+          onAddNumber={addNumber}
         />
       )}
     </MotionConfig>

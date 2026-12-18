@@ -120,7 +120,8 @@ export function dealFromAnalysis(
   deliverables: string[],
   message: string,
   today: string,
-  draft?: SavedDraft | null
+  draft?: SavedDraft | null,
+  contact?: { whatsapp: string | null; email: string | null }
 ): Deal {
   const id = `deal-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   const tasks: Deliverable[] = deliverables.map((task) => ({ task, due: a.deadline_date, done: false }));
@@ -135,6 +136,8 @@ export function dealFromAnalysis(
     payments: [],
     unclearTerms: a.risks.map((r) => ({ quote: r.quote, issue: r.title })),
     source: "user",
+    brandWhatsApp: contact?.whatsapp ?? null,
+    brandEmail: contact?.email ?? null,
     message,
     analysis: a,
     ...(draft ? { draft } : {}),

@@ -14,6 +14,9 @@ export type Risk = {
 export type DealAnalysis = {
   brand: string | null;
   contact_name: string | null;
+  /** Phone number exactly as written in the message, if any. */
+  brand_phone: string | null;
+  brand_email: string | null;
   channel_guess: "whatsapp" | "instagram" | "email" | "x" | "tiktok" | "unknown";
   language: "english" | "pidgin" | "mixed";
   deliverables: { item: string; quantity: number | null; platform: string | null }[];

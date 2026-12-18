@@ -6,7 +6,7 @@ import type { DealAnalysis, Risk } from "../analysis-types";
 const nullable = (type: "string" | "number" | "integer", description: string) => ({ type: [type, "null"], description });
 
 const FIELDS = [
-  "brand", "contact_name", "channel_guess", "language", "deliverables",
+  "brand", "contact_name", "brand_phone", "brand_email", "channel_guess", "language", "deliverables",
   "fee_total", "upfront_amount", "balance_amount",
   "deadline_text", "deadline_date", "payment_terms_text", "payment_due_date",
   "usage_rights_text", "revisions_text", "risks", "missing", "summary",
@@ -23,6 +23,8 @@ export const ANALYSIS_JSON_SCHEMA = {
   properties: {
     brand: nullable("string", "Brand or company name, as written. Null if not named."),
     contact_name: nullable("string", "Name of the person writing. Null if not given."),
+    brand_phone: nullable("string", "A phone or WhatsApp number exactly as written in the message. Null if there is none."),
+    brand_email: nullable("string", "An email address exactly as written in the message. Null if there is none."),
     channel_guess: { type: "string", enum: [...CHANNELS], description: "Where this message most likely came from, judged by its style." },
     language: { type: "string", enum: [...LANGUAGES] },
     deliverables: {
@@ -91,6 +93,11 @@ function amount(v: unknown): number | null {
   return null;
 }
 
+function email(v: unknown): string | null {
+  const s = text(v);
+  return s && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : null;
+}
+
 function isoDate(v: unknown): string | null {
   const s = text(v);
   return s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) ? s : null;
@@ -134,6 +141,8 @@ export function validateAnalysis(raw: unknown): DealAnalysis {
   return {
     brand: text(raw.brand),
     contact_name: text(raw.contact_name),
+    brand_phone: text(raw.brand_phone),
+    brand_email: email(raw.brand_email),
     channel_guess: oneOf(raw.channel_guess, CHANNELS, "unknown"),
     language: oneOf(raw.language, LANGUAGES, "english"),
     deliverables,

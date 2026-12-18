@@ -1,7 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useState } from "react";
 import type { DealAnalysis } from "@/lib/analysis-types";
+import { formatWhatsApp, isValidEmail, normalizeWhatsApp } from "@/lib/contact";
 import SectionLabel from "../SectionLabel";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -89,6 +91,57 @@ function MoneyField({ id, label, value, onChange }: {
   );
 }
 
+/** Optional contact field: no amber "Not stated"; errors show once the field loses focus. */
+function ContactField({ id, label, type, value, onChange, check, placeholder }: {
+  id: string;
+  label: string;
+  type: "tel" | "email";
+  value: string | null;
+  onChange: (v: string | null) => void;
+  check: (v: string) => { error: string | null; hint: string | null };
+  placeholder: string;
+}) {
+  const [focused, setFocused] = useState(false);
+  const v = value?.trim() ?? "";
+  const { error, hint } = v ? check(v) : { error: null, hint: null };
+  const showError = !!error && !focused;
+
+  return (
+    <motion.div variants={item}>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <label htmlFor={id} className="text-[13px] font-semibold text-ink-secondary">
+          {label}
+        </label>
+        <span className="text-[12px] text-ink-secondary">Optional</span>
+      </div>
+      <input
+        id={id}
+        type={type}
+        inputMode={type === "tel" ? "tel" : "email"}
+        autoComplete="off"
+        value={value ?? ""}
+        placeholder={placeholder}
+        aria-invalid={showError}
+        aria-describedby={`${id}-note`}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onChange={(e) => onChange(e.target.value || null)}
+        className={`${inputBase} ${showError ? "border-[#b91c1c] bg-card" : filled} placeholder:text-ink-secondary`}
+      />
+      <p id={`${id}-note`} className={`mt-1 min-h-[16px] text-[12px] ${showError ? "font-medium text-[#b91c1c]" : "text-ink-secondary"}`}>
+        {showError ? error : hint}
+      </p>
+    </motion.div>
+  );
+}
+
+const checkPhone = (v: string) => {
+  const r = normalizeWhatsApp(v);
+  return r.ok ? { error: null, hint: `Opens their chat: ${formatWhatsApp(r.number)}` } : { error: r.error, hint: null };
+};
+const checkEmail = (v: string) =>
+  isValidEmail(v) ? { error: null, hint: null } : { error: "That doesn't look like an email address.", hint: null };
+
 type Props = { draft: Draft; onChange: (patch: Partial<Draft>) => void };
 
 export default function DealFields({ draft, onChange }: Props) {
@@ -104,6 +157,26 @@ export default function DealFields({ draft, onChange }: Props) {
         variants={{ show: { transition: { staggerChildren: 0.07 } } }}
       >
         <TextField id="f-brand" label="Brand" value={draft.brand} onChange={(brand) => onChange({ brand })} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <ContactField
+            id="f-whatsapp"
+            label="Brand's WhatsApp number"
+            type="tel"
+            value={draft.brand_phone}
+            onChange={(brand_phone) => onChange({ brand_phone })}
+            check={checkPhone}
+            placeholder="e.g. 0801 234 5678"
+          />
+          <ContactField
+            id="f-email"
+            label="Brand's email"
+            type="email"
+            value={draft.brand_email}
+            onChange={(brand_email) => onChange({ brand_email })}
+            check={checkEmail}
+            placeholder="e.g. name@brand.com"
+          />
+        </div>
         <TextField
           id="f-deliverables"
           label="Deliverables"

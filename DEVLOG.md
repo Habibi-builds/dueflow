@@ -155,3 +155,38 @@
 - The mock accept reply said "by before Friday". Fixed the deadline wording.
 - Removing a "[Your Name]" placeholder left a hanging "Best,". Now stripped.
 - The shared retry code logged drafts as `[analyze]`. Now `[ai]`.
+
+## 2026-12-18 · 09 · Brand contact details
+
+**Prompt:** Add the brand's WhatsApp number and email to deals. The analyzer extracts them, Nigerian numbers are normalised for wa.me, and the Negotiate panel opens the exact chat or sends by email. Sample deals get made-up numbers. Mock only, test on port 3123.
+
+**Built:**
+- **Analyzer:** new `brand_phone` and `brand_email` fields in both schemas, the prompt ("copy exactly, never make one up") and the shape check.
+- **`verifyContact` (check-the-agent):** the number's digits and the email must really appear in the message, otherwise they're cleared and logged.
+- **`lib/contact.ts`:** `normalizeWhatsApp` turns 08012345678, 8012345678, +234 801 234 5678, 234-801-…, +234 0801… and (0801) … into 2348012345678.
+  - It checks for a Nigerian mobile prefix (07x/08x/09x with 0 or 1 next) and the right length.
+  - Foreign numbers are accepted only with a leading +.
+  - Plus `formatWhatsApp` and `isValidEmail`.
+- **Review page:** "Brand's WhatsApp number" and "Brand's email", optional, with no amber "Not stated".
+  - Errors show once you leave the field, not while typing.
+  - A valid number shows "Opens their chat: +234 …".
+  - Save is blocked until a bad number or email is fixed or cleared.
+- **Negotiate panel:**
+  - With a number: "Open in WhatsApp" opens `wa.me/<number>?text=…`.
+  - Without: "Open WhatsApp (choose chat)", plus "Add their number", which closes the panel and focuses the field.
+  - With an email: "Send by email" opens `mailto:` with the subject "About the <brand> offer".
+- **Saved deals** keep `brandWhatsApp` (normalised) and `brandEmail`. Sample deals use made-up 0800 000 000x numbers (not a mobile range) and `.example` emails (a reserved domain).
+- **Test brief F**, a Glow Lab message with a made-up number and email: added to the mock fixtures and `test:analyze`, which checks both are extracted.
+- **Separate build folder:** `next.config.mjs` builds into `NEXT_DIST_DIR` when it's set, so a check build never touches `.next` while the dev server runs. `.next-check` is git-ignored, and tsconfig lists its types folder once, so builds don't rewrite tsconfig.
+
+**Checks (mock only):**
+- `test:analyze` 6/6. Number normalising checked against 14 inputs.
+- Built into `.next-check` while the dev server kept running on 3000 (still answering 200 afterwards).
+- Browser on 3123:
+  - F: fields prefilled and the panel links point to the exact chat and email, with matching text.
+  - A: the choose-chat label and "Add their number" focusing the field.
+  - Bad number and email: errors shown, and saving blocked.
+  - After fixing: the link updates.
+  - Saved deal keeps the contact, mobile has no sideways scroll, and nothing left localhost.
+
+**Bugs:** The first check build rewrote all of tsconfig.json to add `.next-check/types`. Restored the original and added that one entry by hand, so builds leave the file alone now.

@@ -1,4 +1,5 @@
 // Fictional brands and deals for the demo. No real people or companies.
+// Contacts are made up: 0800 numbers (not a mobile range) and the reserved .example domain.
 // Dates are set relative to today so the overdue deal is always 3 days late.
 
 import type { DealAnalysis } from "./analysis-types";
@@ -28,6 +29,9 @@ export type Deal = {
   invoicedOn?: string;
   paymentDueOn?: string;
   unclearTerms: UnclearTerm[];
+  /** WhatsApp number, normalised for wa.me (e.g. 2348000000001). */
+  brandWhatsApp?: string | null;
+  brandEmail?: string | null;
   /** Set on deals the user saved from the analyzer. */
   source?: "sample" | "user";
   message?: string;
@@ -45,6 +49,8 @@ export function getSampleDeals(today: string): Deal[] {
   return [
     {
       id: "bloom-skincare",
+      brandWhatsApp: "2348000000001",
+      brandEmail: "partnerships@bloomskincare.example",
       brand: "Bloom Skincare",
       channel: "WhatsApp",
       status: "new_offer",
@@ -62,6 +68,8 @@ export function getSampleDeals(today: string): Deal[] {
     },
     {
       id: "glow-lab",
+      brandWhatsApp: "2348000000002",
+      brandEmail: "partnerships@glowlab.example",
       brand: "Glow Lab",
       channel: "Instagram",
       status: "new_offer",
@@ -76,6 +84,8 @@ export function getSampleDeals(today: string): Deal[] {
     },
     {
       id: "pocket-plan",
+      brandWhatsApp: "2348000000003",
+      brandEmail: "marketing@pocketplan.example",
       brand: "Pocket Plan",
       channel: "Email",
       status: "active",
@@ -90,6 +100,8 @@ export function getSampleDeals(today: string): Deal[] {
     },
     {
       id: "kwara-kicks",
+      brandWhatsApp: "2348000000004",
+      brandEmail: "hello@kwarakicks.example",
       brand: "Kwara Kicks",
       channel: "Instagram",
       status: "active",
@@ -105,6 +117,8 @@ export function getSampleDeals(today: string): Deal[] {
     },
     {
       id: "ajo-circle",
+      brandWhatsApp: "2348000000005",
+      brandEmail: "team@ajocircle.example",
       brand: "Ajo Circle",
       channel: "WhatsApp",
       status: "invoiced",
@@ -121,6 +135,8 @@ export function getSampleDeals(today: string): Deal[] {
     },
     {
       id: "tasty-bites-ilorin",
+      brandWhatsApp: "2348000000006",
+      brandEmail: "orders@tastybites.example",
       brand: "Tasty Bites Ilorin",
       channel: "WhatsApp",
       status: "paid",

@@ -15,7 +15,7 @@ A brand sends a creator a deal on WhatsApp, Instagram or email, in English or Pi
 
 All data in this project is sample data. There is no real personal information.
 
-**Status:** early build. Paste a brand's message on Deals and tap Analyze deal. Dueflow reads it, highlights the risky lines, and lets you edit the terms. Tap Negotiate to get a reply in your voice, in a professional, friendly, firm or Pidgin tone, ready to copy or open in WhatsApp. You can then save the deal as a new offer, along with the last reply you drafted. Saved deals are kept in your browser (localStorage) next to the sample deals. There is no database yet.
+**Status:** early build. Paste a brand's message on Deals and tap Analyze deal. Dueflow reads it, highlights the risky lines, and lets you edit the terms. Tap Negotiate to get a reply in your voice, in a professional, friendly, firm or Pidgin tone, ready to copy, open in WhatsApp or send by email. If the message includes the brand's number or email, Dueflow picks it up, so WhatsApp opens that exact chat. You can also type the number in yourself. You can then save the deal as a new offer, along with the last reply you drafted. Saved deals are kept in your browser (localStorage) next to the sample deals. There is no database yet.
 
 ## How to run it
 
@@ -49,6 +49,13 @@ npm run test:analyze         # deal analyzer, mock mode, no API calls
 npm run test:analyze:live    # deal analyzer, real AI provider (uses credits)
 npm run test:draft           # reply drafter, mock mode, no API calls
 npm run test:draft:live      # reply drafter, real AI provider (uses credits)
+```
+
+To check a production build while `npm run dev` is running, build into a separate folder so `.next` is left alone:
+
+```bash
+NEXT_DIST_DIR=.next-check npm run build
+NEXT_DIST_DIR=.next-check npx next start -p 3123
 ```
 
 Never commit `.env.local` or any other `.env` file. Only `.env.example` belongs in git.

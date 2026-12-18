@@ -14,7 +14,7 @@ import { hasMockResult, MOCK_DELAY_MS, mockAnalysis } from "./ai/mock";
 import { callOpenRouter, openRouterModel } from "./ai/openrouter";
 import { systemPrompt, userMessage } from "./ai/prompt";
 import { ANALYSIS_JSON_SCHEMA, parseModelJson, ShapeError, validateAnalysis } from "./ai/schema";
-import { verifyRiskQuotes } from "./ai/verify";
+import { verifyContact, verifyRiskQuotes } from "./ai/verify";
 
 export type { DealAnalysis, DroppedRisk, Risk, Severity } from "./analysis-types";
 export { AnalyzeError, ANALYZE_TIMEOUT_MS, type AnalyzeErrorCode } from "./ai/errors";
@@ -62,6 +62,6 @@ export async function analyzeDeal(
 
   if (provider === "mock" && !hasMockResult(message)) analysis.practice = true;
 
-  const checked = verifyRiskQuotes(analysis, message);
+  const checked = verifyRiskQuotes(verifyContact(analysis, message), message);
   return { ...checked, provider, model };
 }

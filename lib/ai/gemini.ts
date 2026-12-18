@@ -9,7 +9,7 @@ const str = (description: string): Schema => ({ type: Type.STRING, nullable: tru
 const naira = (description: string): Schema => ({ type: Type.NUMBER, nullable: true, description });
 
 const FIELDS = [
-  "brand", "contact_name", "channel_guess", "language", "deliverables",
+  "brand", "contact_name", "brand_phone", "brand_email", "channel_guess", "language", "deliverables",
   "fee_total", "upfront_amount", "balance_amount",
   "deadline_text", "deadline_date", "payment_terms_text", "payment_due_date",
   "usage_rights_text", "revisions_text", "risks", "missing", "summary",
@@ -20,6 +20,8 @@ export const ANALYSIS_GEMINI_SCHEMA: Schema = {
   properties: {
     brand: str("Brand or company name, as written. Null if not named."),
     contact_name: str("Name of the person writing. Null if not given."),
+    brand_phone: str("A phone or WhatsApp number exactly as written in the message. Null if there is none."),
+    brand_email: str("An email address exactly as written in the message. Null if there is none."),
     channel_guess: {
       type: Type.STRING,
       enum: ["whatsapp", "instagram", "email", "x", "tiktok", "unknown"],
