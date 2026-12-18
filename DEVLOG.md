@@ -190,3 +190,25 @@
   - Saved deal keeps the contact, mobile has no sideways scroll, and nothing left localhost.
 
 **Bugs:** The first check build rewrote all of tsconfig.json to add `.next-check/types`. Restored the original and added that one entry by hand, so builds leave the file alone now.
+
+## 2026-12-18 · 10 · Deal page and timeline
+
+**Prompt:** Build the deal page: open from cards and attention buttons; Accept / Negotiate; /api/plan timeline on accept; checkboxes, progress, overdue in red, Post needs the link; Ready to invoice; card animates to its new column. Mock mode, port 3123.
+
+**Built:**
+- **/deals/[id]:** brand, status pill, deliverables, money (fee, upfront, balance, paid so far), contact, original message with highlights, risks, saved reply with Copy. Unknown ids get a "can't find this deal" note.
+- **Links:** every board card and the Review / Check terms buttons in Needs your attention open the deal.
+- **New offer:** Accept deal (green) and Negotiate (the existing reply panel; a new draft is saved with the deal).
+- **/api/plan:** deliverables and deadline in, timeline out. Same provider switch, 25s timeout, retries and error codes as the other routes. Deadline is the brand's date, else the latest deliverable date, else today + 7. Mock mode builds the 5 steps by rule. `checkPlan` (check the agent) clamps dates to today..deadline, sorts by date, removes em dashes and makes sure there is exactly one Post step. `npm run test:plan` (mock) / `test:plan:live`.
+- **Accept:** calls /api/plan, moves the deal to Active and saves the timeline. If planning fails the deal is still accepted and shows "Make a timeline" / Try again.
+- **Timeline:** checkboxes with dates, animated progress bar, overdue steps in red with "N days late". Post asks for the live link (must start with http(s)://) before it ticks. All done shows Ready to invoice, which moves the deal to Invoiced (invoice page comes next).
+- **Board move:** a changed deal is remembered in sessionStorage; the board shows it in its old column first, then the card slides to the new one with Framer `layoutId`. A plain reload doesn't animate.
+- **Storage:** sample deals can now change too. A changed sample is stored as a copy and keeps its place on the board.
+- **Sample data:** short made-up messages for all 6 deals; Bloom has full risk cards (matching the mock drafter); Pocket Plan and Kwara Kicks have timelines (Pocket Plan has a step 1 day late).
+
+**Checks (mock only):** `test:plan` 5/5 (10 days, tomorrow, today, no deadline, past deadline). Built into `.next-check` while the dev server kept running on 3000. Browser on 3123: 30/30, including card and attention links, Negotiate draft saved, accept calls /api/plan once, 5 steps, card moves New offer to Active and Active to Invoiced, overdue step red, bad link rejected, Ready to invoice only when all done, status survives reload, mobile 390 no sideways scroll, nothing left localhost, no page errors.
+
+**Bugs:**
+- The link box is `type="url"`, so the browser's own check blocked the form and our error never showed. Added `noValidate`.
+- A plan with the Post step dated past the deadline got every later step pushed to the deadline. `checkPlan` now sorts by date instead of pushing dates forward.
+- Accepted deals with no risks still said "Worth clarifying before you accept". That section now shows only on new offers or when there are risks.

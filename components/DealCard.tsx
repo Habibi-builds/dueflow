@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { amountPaid, balance, daysLate, deliverablesLine, plural } from "@/lib/deals";
 import { formatShortDate } from "@/lib/dates";
 import { formatNaira } from "@/lib/format";
@@ -9,7 +10,8 @@ import StatusPill, { type PillTone } from "./StatusPill";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function pill(deal: Deal, late: number): { tone: PillTone; label: string } {
+/** The status pill for a deal, shared by the board card and the deal page. */
+export function pill(deal: Deal, late: number): { tone: PillTone; label: string } {
   if (late > 0) return { tone: "overdue", label: `${plural(late, "day")} late` };
   switch (deal.status) {
     case "new_offer":
@@ -65,6 +67,11 @@ export default function DealCard({ deal, today, justAdded = false }: Props) {
   const m = moneyLine(deal, late);
 
   return (
+    <Link
+      href={`/deals/${deal.id}`}
+      aria-label={`${deal.brand}: ${p.label}. Open deal`}
+      className="block rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+    >
     <motion.article
       layout
       layoutId={deal.id}
@@ -84,5 +91,6 @@ export default function DealCard({ deal, today, justAdded = false }: Props) {
         <span className="text-[13px] text-ink-secondary">{m.aside}</span>
       </div>
     </motion.article>
+    </Link>
   );
 }

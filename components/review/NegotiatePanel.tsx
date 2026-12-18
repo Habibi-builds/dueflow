@@ -28,7 +28,8 @@ type Props = {
   /** Brand's number normalised for wa.me, or null. */
   whatsapp: string | null;
   email: string | null;
-  onAddNumber: () => void;
+  /** Shows "Add their number" when given and there's no number. */
+  onAddNumber?: () => void;
 };
 
 export default function NegotiatePanel({ open, onClose, brand, base, defaultTone, onDraft, whatsapp, email, onAddNumber }: Props) {
@@ -297,7 +298,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                 >
                   {kind === "negotiate" ? "Accept as is" : "Negotiate instead"}
                 </button>
-                {!whatsapp && (
+                {!whatsapp && onAddNumber && (
                   <button
                     type="button"
                     onClick={onAddNumber}

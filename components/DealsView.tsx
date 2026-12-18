@@ -3,8 +3,8 @@
 import { MotionConfig } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { getAttentionItems, getDueThisWeek, getStats } from "@/lib/deals";
-import { getSampleDeals, type Deal } from "@/lib/sample-deals";
-import { loadUserDeals, mergeDeals, takeJustAdded } from "@/lib/store";
+import { getSampleDeals, type Deal, type DealStatus } from "@/lib/sample-deals";
+import { loadUserDeals, mergeDeals, takeJustAdded, takeMoved } from "@/lib/store";
 import AttentionList from "./AttentionList";
 import DealsBoard from "./DealsBoard";
 import DueThisWeek from "./DueThisWeek";
@@ -16,13 +16,21 @@ export default function DealsView({ today }: { today: string }) {
   const sample = useMemo(() => getSampleDeals(today), [today]);
   const [userDeals, setUserDeals] = useState<Deal[]>([]);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  // Deals whose status changed on the deal page: shown in their old column first, then moved.
+  const [moved, setMoved] = useState<Record<string, DealStatus>>({});
 
   useEffect(() => {
     setUserDeals(loadUserDeals());
     setJustAddedId(takeJustAdded());
+    const m = takeMoved();
+    if (Object.keys(m).length === 0) return;
+    setMoved(m);
+    const timer = setTimeout(() => setMoved({}), 450);
+    return () => clearTimeout(timer);
   }, []);
 
   const deals = useMemo(() => mergeDeals(sample, userDeals), [sample, userDeals]);
+  const boardDeals = useMemo(() => deals.map((d) => (moved[d.id] ? { ...d, status: moved[d.id] } : d)), [deals, moved]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -32,7 +40,7 @@ export default function DealsView({ today }: { today: string }) {
         <AttentionList items={getAttentionItems(deals, today)} />
         <DueThisWeek items={getDueThisWeek(deals, today)} />
       </div>
-      <DealsBoard deals={deals} today={today} justAddedId={justAddedId} />
+      <DealsBoard deals={boardDeals} today={today} justAddedId={justAddedId} />
     </MotionConfig>
   );
 }

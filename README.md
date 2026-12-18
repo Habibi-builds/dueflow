@@ -15,7 +15,7 @@ A brand sends a creator a deal on WhatsApp, Instagram or email, in English or Pi
 
 All data in this project is sample data. There is no real personal information.
 
-**Status:** early build. Paste a brand's message on Deals and tap Analyze deal. Dueflow reads it, highlights the risky lines, and lets you edit the terms. Tap Negotiate to get a reply in your voice, in a professional, friendly, firm or Pidgin tone, ready to copy, open in WhatsApp or send by email. If the message includes the brand's number or email, Dueflow picks it up, so WhatsApp opens that exact chat. You can also type the number in yourself. You can then save the deal as a new offer, along with the last reply you drafted. Saved deals are kept in your browser (localStorage) next to the sample deals. There is no database yet.
+**Status:** early build. Paste a brand's message on Deals and tap Analyze deal. Dueflow reads it, highlights the risky lines, and lets you edit the terms. Tap Negotiate to get a reply in your voice, in a professional, friendly, firm or Pidgin tone, ready to copy, open in WhatsApp or send by email. If the message includes the brand's number or email, Dueflow picks it up, so WhatsApp opens that exact chat. You can also type the number in yourself. You can then save the deal as a new offer, along with the last reply you drafted. Tap any deal to open its page: the message with risky lines highlighted, money, contact and saved reply. Accept a new offer and Dueflow plans a short timeline back from the deadline (Write idea, Shoot and edit, Send draft for approval, Post, Send post links). Tick steps as you go; late ones turn red, and the Post step needs the live link. When every step is done, Ready to invoice moves the deal to Invoiced, and the card slides to its new column on the board. Saved deals are kept in your browser (localStorage) next to the sample deals. There is no database yet.
 
 ## How to run it
 
@@ -49,6 +49,8 @@ npm run test:analyze         # deal analyzer, mock mode, no API calls
 npm run test:analyze:live    # deal analyzer, real AI provider (uses credits)
 npm run test:draft           # reply drafter, mock mode, no API calls
 npm run test:draft:live      # reply drafter, real AI provider (uses credits)
+npm run test:plan            # timeline planner, mock mode, no API calls
+npm run test:plan:live       # timeline planner, real AI provider (uses credits)
 ```
 
 To check a production build while `npm run dev` is running, build into a separate folder so `.next` is left alone:

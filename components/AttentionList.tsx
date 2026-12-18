@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, MotionConfig } from "framer-motion";
+import Link from "next/link";
 import type { AttentionItem } from "@/lib/deals";
 import SectionLabel from "./SectionLabel";
 
@@ -41,12 +42,12 @@ export default function AttentionList({ items }: { items: AttentionItem[] }) {
                   <p className="text-[15px] font-semibold text-ink">{item.title}</p>
                   <p className="text-[14px] text-ink-secondary">{item.detail}</p>
                 </div>
-                <button
-                  type="button"
+                <Link
+                  href={item.href}
                   className="shrink-0 rounded-lg border border-card-border bg-card px-3 py-1.5 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {item.action}
-                </button>
+                </Link>
               </motion.li>
             ))}
           </motion.ul>

@@ -5,11 +5,12 @@
 
 import type { DealAnalysis } from "./analysis-types";
 import type { SavedDraft } from "./draft-types";
-import type { Channel, Deal, Deliverable } from "./sample-deals";
+import type { Channel, Deal, DealStatus, Deliverable } from "./sample-deals";
 
 const DEALS_KEY = "dueflow.deals.v1";
 const REVIEW_KEY = "dueflow.review.v1";
 const JUST_ADDED_KEY = "dueflow.justAdded.v1";
+const MOVED_KEY = "dueflow.moved.v1";
 
 function read<T>(storage: () => Storage, key: string): T | null {
   try {
@@ -55,10 +56,44 @@ export function saveUserDeal(deal: Deal): boolean {
   return write(local, DEALS_KEY, [deal, ...loadUserDeals().filter((d) => d.id !== deal.id)]);
 }
 
-/** User deals first (newest first), then the sample deals. */
+/** Saves a changed deal. A deal already stored keeps its place; a new one goes first. */
+export function upsertDeal(deal: Deal): boolean {
+  const list = loadUserDeals();
+  const at = list.findIndex((d) => d.id === deal.id);
+  if (at === -1) list.unshift(deal);
+  else list[at] = deal;
+  return write(local, DEALS_KEY, list);
+}
+
+/**
+ * New user deals first (newest first), then the sample deals. A sample deal that was changed
+ * (accepted, ticked, invoiced) is stored as a copy and shown in its original place.
+ */
 export function mergeDeals(sample: Deal[], user: Deal[]): Deal[] {
-  const ids = new Set(user.map((d) => d.id));
-  return [...user, ...sample.filter((d) => !ids.has(d.id))];
+  const sampleIds = new Set(sample.map((d) => d.id));
+  const stored = new Map(user.map((d) => [d.id, d]));
+  return [...user.filter((d) => !sampleIds.has(d.id)), ...sample.map((d) => stored.get(d.id) ?? d)];
+}
+
+/** Every deal: samples (with any stored changes) plus the user's own. */
+export function getDeal(id: string, sample: Deal[]): Deal | null {
+  return mergeDeals(sample, loadUserDeals()).find((d) => d.id === id) ?? null;
+}
+
+/**
+ * Remembers a status change so the board can show the card in its old column first,
+ * then animate it to the new one. Keeps the earliest status if it moves twice.
+ */
+export function markMoved(id: string, from: DealStatus) {
+  const moved = read<Record<string, DealStatus>>(session, MOVED_KEY) ?? {};
+  if (!moved[id]) moved[id] = from;
+  write(session, MOVED_KEY, moved);
+}
+
+export function takeMoved(): Record<string, DealStatus> {
+  const moved = read<Record<string, DealStatus>>(session, MOVED_KEY) ?? {};
+  remove(session, MOVED_KEY);
+  return moved;
 }
 
 /** Marks a deal as just saved so the Deals page can animate it in once. */
@@ -136,6 +171,8 @@ export function dealFromAnalysis(
     payments: [],
     unclearTerms: a.risks.map((r) => ({ quote: r.quote, issue: r.title })),
     source: "user",
+    upfrontAmount: a.upfront_amount,
+    balanceAmount: a.balance_amount,
     brandWhatsApp: contact?.whatsapp ?? null,
     brandEmail: contact?.email ?? null,
     message,

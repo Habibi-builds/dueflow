@@ -10,7 +10,9 @@
     "test:analyze": "tsx scripts/test-analyze.ts",
     "test:analyze:live": "tsx scripts/test-analyze.ts --live",
     "test:draft": "tsx scripts/test-draft.ts",
-    "test:draft:live": "tsx scripts/test-draft.ts --live"
+    "test:draft:live": "tsx scripts/test-draft.ts --live",
+    "test:plan": "tsx scripts/test-plan.ts",
+    "test:plan:live": "tsx scripts/test-plan.ts --live"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

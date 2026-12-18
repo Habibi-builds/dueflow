@@ -78,6 +78,7 @@ export type AttentionItem = {
   title: string;
   detail: string;
   action: string;
+  href: string;
 };
 
 export function getAttentionItems(deals: Deal[], today: string): AttentionItem[] {
@@ -90,6 +91,7 @@ export function getAttentionItems(deals: Deal[], today: string): AttentionItem[]
       title: `${d.brand} owes you ${formatNaira(balance(d))}`,
       detail: `${plural(daysLate(d, today), "day")} late. Reminder ready.`,
       action: "Review",
+      href: `/deals/${d.id}`,
     }));
 
   const unclear: AttentionItem[] = deals
@@ -100,6 +102,7 @@ export function getAttentionItems(deals: Deal[], today: string): AttentionItem[]
       title: `New offer from ${d.brand}, ${d.fee === null ? "no fee yet" : formatNaira(d.fee)}`,
       detail: `${plural(d.unclearTerms.length, "term")} worth clarifying`,
       action: "Check terms",
+      href: `/deals/${d.id}`,
     }));
 
   return [...late, ...unclear];
@@ -123,4 +126,16 @@ export function getDueThisWeek(deals: Deal[], today: string): DueItem[] {
       task: x.task,
       brand: deal.brand,
     }));
+}
+
+/** The deal's deadline: the one the brand gave, else the latest deliverable date, else null. */
+export function dealDeadline(deal: Deal): string | null {
+  if (deal.analysis?.deadline_date) return deal.analysis.deadline_date;
+  const dates = deal.deliverables.flatMap((d) => (d.due ? [d.due] : [])).sort();
+  return dates.length ? dates[dates.length - 1] : null;
+}
+
+/** Risk cards for a deal: saved analysis first, then sample risks. */
+export function dealRisks(deal: Deal) {
+  return deal.analysis?.risks ?? deal.risks ?? [];
 }
