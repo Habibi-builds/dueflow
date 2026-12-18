@@ -87,3 +87,33 @@
 - Deliverables showed "5 storys". Fixed the plural rule (story → stories, box → boxes).
 - On phones the hint said "Hover", so it now says "Hover or tap". Highlights can take focus, so tapping works.
 - Known: the sidebar links to Invoices, Payments and Settings 404 when Next prefetches them, because those pages aren't built yet.
+
+## 2026-12-18 · 07 · Switchable AI provider and mock mode
+
+**Prompt:** Gemini's free quota is used up. Add AI_PROVIDER (openrouter default, gemini), OpenRouter via fetch with Claude Haiku 5.5, AI_MOCK fixtures, and a "no live AI calls unless I say live test" rule. Build and check mock mode only.
+
+**Built:**
+- `lib/ai/`: the analyzer is split up. Shared: `prompt.ts`, `schema.ts` (strict JSON Schema plus `validateAnalysis` shape check), `verify.ts` (quote check), `errors.ts` (25s limit, retries, error codes). Providers: `openrouter.ts` (plain fetch) and `gemini.ts` (unchanged schema and settings). Plus `mock.ts` and `briefs.ts`.
+- OpenRouter call: `response_format` json_schema (strict), `provider.require_parameters` so it only reaches endpoints that support structured output, reasoning off, no temperature (Haiku 5.5 rejects non-default values). Settings checked against OpenRouter's docs.
+- Every provider, mock included, goes through the same steps: shape check, then quote check. Error codes: 402 (no credits) and daily-limit 429 → `quota`; 429/502/503 → retried, then `busy`; abort → `timeout`; bad key, wrong shape or not JSON → `failed`.
+- `AI_MOCK=true`: hand-written results for briefs A–E and the "Try a sample" text, after an 0.8s delay. Any other text gets a placeholder that says it's from mock mode.
+- `npm run test:analyze` now always runs in mock mode, whatever is in `.env.local`. `npm run test:analyze:live` is the only way to call a live API.
+- CLAUDE.md: added the "live test" rule, and updated the provider and key lines. Updated `.env.example` and README.
+
+**Checks (no live API):**
+- Mock test 5/5.
+- Offline OpenRouter checks with a fake fetch:
+  - Request: the body has the right shape.
+  - Replies: fenced JSON is parsed, and an invented quote is dropped.
+  - Errors: 402 → quota, 401 → failed, 503 → retried and then succeeds, 429×3 → busy, an error inside a 200 is caught, wrong shape or non-JSON → failed.
+  - Timeout: a call that never answers stops at 25.0s.
+- Browser (server started with AI_MOCK=true, no route mocking):
+  - Try a sample: 1 red and 1 amber highlight.
+  - A: 2 red highlights. E: none.
+  - Any other text: the placeholder.
+  - No requests left localhost.
+
+**Bugs / notes:**
+- Severity matching was case-sensitive ("HIGH" counted as medium). Fixed.
+- The placeholder result for unknown text still shows "terms look clear" and "nothing missing", because those are the page's standard empty-state lines. Turn mock off for the real demo.
+- OpenRouter has not been called live yet. Whether strict mode accepts the nullable type arrays is still unconfirmed; the shape check covers it either way.

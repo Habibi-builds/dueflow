@@ -35,24 +35,29 @@ Values for `.env.local`:
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon (public) key |
-| `GEMINI_API_KEY` | Google Gemini API key. Used only on the server, never sent to the browser. |
-| `GEMINI_MODEL` | Gemini model for the analyzer. Defaults to `gemini-3.8-flash`. |
+| `AI_MOCK` | `true` returns saved results for the test briefs without calling any AI. Default for development. |
+| `AI_PROVIDER` | `openrouter` (default) or `gemini`. |
+| `OPENROUTER_API_KEY` | OpenRouter key. Server only. |
+| `OPENROUTER_MODEL` | Defaults to `anthropic/claude-haiku-5.5`. |
+| `GEMINI_API_KEY` | Google Gemini key, for the fallback provider. Server only. |
+| `GEMINI_MODEL` | Defaults to `gemini-3.8-flash`. |
 
-To test the deal analyzer against 5 sample briefs (this calls the real Gemini API):
+To test the deal analyzer against 5 sample briefs:
 
 ```bash
-npm run test:analyze
+npm run test:analyze         # mock mode, no API calls
+npm run test:analyze:live    # calls the real AI provider (uses credits)
 ```
-
-The free Gemini tier allows only a small number of requests per day per model, and each test run uses 5. If the analyzer says the daily limit is used up, wait for the reset or turn on billing for your Gemini API project.
 
 Never commit `.env.local` or any other `.env` file. Only `.env.example` belongs in git.
 
 ## AI agents and tools used
 
 - **Claude Code** (Anthropic) wrote the code with us during the hackathon. Every step is logged in [DEVLOG.md](DEVLOG.md).
-- **Gemini API** (Google), model `gemini-3.8-flash`, does the AI work inside the app. It reads a brand's message and returns the deal as structured JSON, using a fixed schema. It is called only from server routes in `app/api/*`.
-- **Checking the agent:** Gemini's output is checked before it's used. Every risk Gemini flags must quote the brand's message word for word. Any risk whose quote isn't really in the message is dropped and logged (`verifyRiskQuotes` in `lib/analyze.ts`).
+- **Claude Haiku 5.5 via OpenRouter** (`anthropic/claude-haiku-5.5`) does the AI work inside the app by default. It reads a brand's message and returns the deal as structured JSON, using a fixed schema. It is called only from server routes in `app/api/*`, using plain `fetch`.
+- **Gemini API** (Google, `gemini-3.8-flash`) is the fallback provider. Set `AI_PROVIDER=gemini`.
+- **Mock mode** (`AI_MOCK=true`) returns hand-written results for the 5 test briefs and the "Try a sample" text, so development doesn't spend API credits.
+- **Checking the agent:** the AI's output is checked before it's used. Whichever provider answered, the shape is validated first. Every risk the AI flags must quote the brand's message word for word. Any risk whose quote isn't really in the message is dropped and logged (`verifyRiskQuotes` in `lib/ai/verify.ts`).
 
 ## Open-source code used
 

@@ -7,7 +7,7 @@ Hackathon build (Kwara AI Summit 2.0, Create track). Sample/fictional data only.
 ## Stack
 - Next.js 14 App Router, TypeScript, Tailwind
 - Supabase (Postgres) for data. No auth for the hackathon: single demo user.
-- AI calls only from server route handlers in `app/api/*`. Never expose GEMINI_API_KEY to the client.
+- AI calls only from server route handlers in `app/api/*`. Never expose AI keys (OPENROUTER_API_KEY, GEMINI_API_KEY) to the client.
 - Framer Motion for animation. No other UI libraries unless I approve.
 
 ## Hackathon rules
@@ -15,7 +15,8 @@ Hackathon build (Kwara AI Summit 2.0, Create track). Sample/fictional data only.
 - No keys or passwords in code, README or git. `.env*` stays in `.gitignore`; only `.env.example` is committed.
 - Repo is public on GitHub. Remind me to commit and push after every working step, and before 16:30 today.
 - README.md must cover: what Dueflow does, how to run it, AI agents and tools used (Claude Code for building, Gemini API inside the app), and any open-source code used. Keep it updated as we go.
-- App AI calls use Gemini via `GEMINI_API_KEY` (server only).
+- App AI calls go through `AI_PROVIDER`: `openrouter` (default, Claude Haiku, `OPENROUTER_API_KEY`) or `gemini` (fallback, `GEMINI_API_KEY`). Server only.
+- Never call a live AI API (tests, scripts or browser) unless I explicitly say 'live test'. Use AI_MOCK for everything else.
 
 ## How to work with me
 - One step at a time. Do only what the prompt asks. Don't add features I didn't ask for.
