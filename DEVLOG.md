@@ -155,3 +155,13 @@
 - The mock accept reply said "by before Friday". Fixed the deadline wording.
 - Removing a "[Your Name]" placeholder left a hanging "Best,". Now stripped.
 - The shared retry code logged drafts as `[analyze]`. Now `[ai]`.
+
+## Codex: invoice
+
+**Prompt:** Build a sample-only invoice on feat/invoice, with print-to-PDF, copy text and scoped files.
+
+**Built:** Deal-to-invoice helper with stable numbers, fictional Tobi Adeyemi payout profile, whole-job deliverable line, upfront/payment deductions and payment due dates. Added responsive A4 invoice route, status, copy feedback, missing-deal message and invoice-only print CSS. Added calculation checks and NOTES-invoice.md with Pocket Plan and Ajo Circle manual cases and integration notes.
+
+**Checks:** TypeScript and invoice calculation script passed. Both sample routes and a missing-ID route compiled and returned HTTP 200 on port 3200 in mock mode. Browser host/native pipe unavailable, so desktop, 390px mobile and print-preview visual checks remain unverified, explicitly recorded in the notes. No live AI calls.
+
+**Bugs:** Branch's Deal type predates contact fields on main. Used runtime field narrowing without modifying existing types. Agreed upfront and recorded receipts use the larger deduction so upfront is not subtracted twice. Main was left untouched.
