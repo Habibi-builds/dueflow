@@ -17,8 +17,9 @@ export async function POST(req: Request) {
   if (typeof parsed === "string") return NextResponse.json({ error: parsed, code: "bad_request" }, { status: 400 });
 
   try {
-    const { message, addresses } = await draftReply(parsed);
-    return NextResponse.json({ message, addresses });
+    const { message, addresses, provider } = await draftReply(parsed);
+    // practice: the reply is a mock fixture, not written by the AI.
+    return NextResponse.json({ message, addresses, practice: provider === "mock" });
   } catch (err) {
     if (err instanceof AnalyzeError) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: STATUS[err.code] });

@@ -1,9 +1,9 @@
 import { formatDay } from "@/lib/dates";
 
 /** today: the app's today, which may be a "pretend today" (demo is then true). */
-type Props = { title: string; today: string; demo?: boolean };
+type Props = { title: string; today: string; demo?: boolean; newDeal?: boolean };
 
-export default function PageHeader({ title, today, demo = false }: Props) {
+export default function PageHeader({ title, today, demo = false, newDeal = true }: Props) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="text-[28px] font-bold leading-tight text-ink">{title}</h1>
@@ -12,12 +12,14 @@ export default function PageHeader({ title, today, demo = false }: Props) {
           <span className="font-semibold text-ink">{demo ? "Pretend today" : "Today"}</span>
           {formatDay(today)}
         </span>
-        <button
-          type="button"
-          className="rounded-lg bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          + New deal
-        </button>
+        {newDeal && (
+          <button
+            type="button"
+            className="rounded-lg bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            + New deal
+          </button>
+        )}
       </div>
     </header>
   );

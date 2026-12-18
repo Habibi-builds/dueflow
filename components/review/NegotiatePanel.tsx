@@ -6,6 +6,7 @@ import type { Risk } from "@/lib/analysis-types";
 import { DRAFT_TONES, TONE_LABEL, type DraftKind, type DraftRequest, type DraftResult, type DraftTone, type SavedDraft } from "@/lib/draft-types";
 import SectionLabel from "../SectionLabel";
 import Spinner from "../Spinner";
+import DraftLabel from "../DraftLabel";
 import TypedText from "../TypedText";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -15,7 +16,7 @@ type Status =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "done"; result: DraftResult };
+  | { kind: "done"; result: DraftResult & { practice: boolean } };
 
 type Props = {
   open: boolean;
@@ -59,13 +60,13 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
           body: JSON.stringify({ ...base, kind: k, tone: t }),
           signal: controller.signal,
         });
-        const data = (await res.json().catch(() => null)) as (DraftResult & { error?: string }) | null;
+        const data = (await res.json().catch(() => null)) as (DraftResult & { error?: string; practice?: boolean }) | null;
         if (controller !== abortRef.current) return; // A newer request replaced this one.
         if (!res.ok || !data?.message) {
           setStatus({ kind: "error", message: data?.error ?? "Couldn't write a reply right now. Try again." });
           return;
         }
-        const result = { message: data.message, addresses: data.addresses ?? [] };
+        const result = { message: data.message, addresses: data.addresses ?? [], practice: data.practice === true };
         setStatus({ kind: "done", result });
         onDraft({ ...result, kind: k, tone: t, createdAt: new Date().toISOString() });
       } catch (err) {
@@ -223,6 +224,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                   <TypedText key={status.result.message} text={status.result.message} />
                 )}
               </div>
+              {result && <DraftLabel practice={result.practice} className="mt-2" />}
 
               {result && (
                 <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: EASE }} className="mt-5">

@@ -7,6 +7,7 @@ import { formatNaira } from "@/lib/format";
 import type { ReminderRequest } from "@/lib/payments-types";
 import { STAGE_LABEL } from "@/lib/reminders";
 import Spinner from "../Spinner";
+import DraftLabel from "../DraftLabel";
 import TypedText from "../TypedText";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -18,7 +19,7 @@ type Props = {
   whatsapp: string | null;
 };
 
-type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string } | { kind: "done"; message: string };
+type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string } | { kind: "done"; message: string; practice: boolean };
 
 /** "Draft reminder" for an overdue deal: tone choice, typed-out reminder, Copy and WhatsApp. */
 export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
@@ -48,7 +49,7 @@ export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
         setStatus({ kind: "error", message: data?.error ?? "Couldn't write a reminder right now. Try again." });
         return;
       }
-      setStatus({ kind: "done", message: data.message });
+      setStatus({ kind: "done", message: data.message, practice: data.practice === true });
     } catch (err) {
       if ((err as Error).name === "AbortError") return;
       setStatus({ kind: "error", message: "Couldn't reach Dueflow. Check your connection and try again." });
@@ -119,6 +120,7 @@ export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
             )}
           </div>
 
+          {status.kind === "done" && <DraftLabel practice={status.practice} className="mt-2" />}
           <AnimatePresence>
             {message && (
               <motion.div

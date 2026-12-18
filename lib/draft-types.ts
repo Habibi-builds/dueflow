@@ -36,4 +36,5 @@ export type DraftRequest = { kind: DraftKind; tone: DraftTone; deal: DraftDeal; 
 export type DraftResult = { message: string; addresses: string[] };
 
 /** A draft kept with a saved deal. */
-export type SavedDraft = DraftResult & { kind: DraftKind; tone: DraftTone; createdAt: string };
+/** practice: true when the draft came from mock mode, not the AI. */
+export type SavedDraft = DraftResult & { kind: DraftKind; tone: DraftTone; createdAt: string; practice?: boolean };

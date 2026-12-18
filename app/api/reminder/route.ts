@@ -17,7 +17,8 @@ export async function POST(req: Request) {
 
   try {
     const { message, provider } = await draftReminder(parsed);
-    return NextResponse.json({ message, provider });
+    // practice: the reminder is a mock fixture, not written by the AI.
+    return NextResponse.json({ message, provider, practice: provider === "mock" });
   } catch (err) {
     if (err instanceof AnalyzeError) return NextResponse.json({ error: err.message, code: err.code }, { status: STATUS[err.code] });
     console.error("[api/reminder] failed:", err);

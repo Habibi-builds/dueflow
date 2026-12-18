@@ -252,3 +252,21 @@
 - Mark as paid used saveUserDeal, so the board never animated the card. Now upsertDeal plus markMoved.
 - The payments page dated sample deals from todayInLagos, which now follows the pretend date. Switched to the real clock.
 - My test's card lookup matched the "Review" link (same URL) instead of the board card. Scoped selectors to the board.
+
+## 2026-12-18 · 12 · Payments fixes, Invoices and Settings pages
+
+**Prompt:** Fix: paid deals on Payments show ₦0; drafts say "Sample draft" even with live AI. Build /invoices and /settings on main (ignore feat/pages). Check desktop and 390px on 3123.
+
+**Built:**
+- **Payments:** a paid invoice shows the amount that came in and "Paid on <date>" instead of the zero balance.
+- **Draft labels:** `/api/draft` and `/api/reminder` now return `practice: true` when the answer came from mock mode. One `DraftLabel` shows "Practice draft. Written by hand for the demo, not by AI." for mock and "Draft. Review before sending." for live, in the reply panel, the saved reply, the deal-page reminder and the Payments reminder. Saved drafts keep the flag.
+- **/invoices:** every invoiced and paid deal (samples plus saved): number, brand, amount, issued, due, status pill (Paid / Due / N days late). Late first, then due, then paid. Rows open `/deals/[id]/invoice`. Totals tiles: outstanding, overdue, paid. Empty state links to Deals. Table on desktop, stacked rows on mobile. Maths in `lib/invoice-list.ts`.
+- **/settings:** "Your profile" (sample creator profile from the invoice, read only, Sample label). "Demo controls": pretend-today picker and Use real date, plus "Reset demo data", which asks first (dialog, Escape cancels, focus on Cancel), clears every `dueflow.` key in local and session storage plus the pretend-date cookie, and reloads. "About" with "AI can make mistakes. Check before you send."
+- **Header:** the "+ New deal" button can be hidden; Settings hides it.
+
+**Checks (mock only):** test:analyze 6/6, test:draft 10/10, test:plan 5/5, test:payments 21/21, test:reminders and test:invoice pass. Built into `.next-check`, dev server on 3000 untouched. Browser on 3123: new suite 27/27 (paid row, practice labels in 4 places, invoice rows and totals, row link, saved deal appears after Ready to invoice, pretend date from Settings moves Ajo to 8 days late on Invoices, confirm dialog, Escape keeps data, reset clears keys and cookie, 390px with no sideways scroll on Invoices, Settings and Payments), empty state checked, earlier suites 30/30 and 30/30 again. Nothing left localhost.
+
+**Bugs:**
+- Settings: the profile card stretched to the height of the Demo controls card. Cards now align to the top.
+- The reset dialog's hover colour wasn't in the palette. Uses opacity instead.
+- My reset test looked for "Pretend today" anywhere on the page and matched the picker's label. Now checks the header chip.

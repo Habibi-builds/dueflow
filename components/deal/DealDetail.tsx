@@ -16,6 +16,7 @@ import { getSampleDeals, type Deal, type DealStatus } from "@/lib/sample-deals";
 import { getDeal, markMoved, upsertDeal } from "@/lib/store";
 import { pill } from "../DealCard";
 import SectionLabel from "../SectionLabel";
+import DraftLabel from "../DraftLabel";
 import Spinner from "../Spinner";
 import StatusPill from "../StatusPill";
 import NegotiatePanel from "../review/NegotiatePanel";
@@ -397,6 +398,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
                     {deal.draft.kind === "accept" ? "Accept reply" : "Negotiation reply"}, {TONE_LABEL[deal.draft.tone]}
                   </p>
                   <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-ink">{deal.draft.message}</p>
+                  <DraftLabel practice={deal.draft.practice === true} className="mt-2" />
                   <button
                     type="button"
                     onClick={() => copyDraft(deal.draft!.message)}
