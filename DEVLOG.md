@@ -190,6 +190,25 @@
   - Saved deal keeps the contact, mobile has no sideways scroll, and nothing left localhost.
 
 **Bugs:** The first check build rewrote all of tsconfig.json to add `.next-check/types`. Restored the original and added that one entry by hand, so builds leave the file alone now.
+## 2026-12-18 · Codex: invoice
+
+**Prompt:** Build a sample-only invoice on feat/invoice, with print-to-PDF, copy text and scoped files.
+
+**Built:** Deal-to-invoice helper with stable numbers, fictional Tobi Adeyemi payout profile, whole-job deliverable line, upfront/payment deductions and payment due dates. Added responsive A4 invoice route, status, copy feedback, missing-deal message and invoice-only print CSS. Added calculation checks and NOTES-invoice.md with Pocket Plan and Ajo Circle manual cases and integration notes.
+
+**Checks:** TypeScript and invoice calculation script passed. Both sample routes and a missing-ID route compiled and returned HTTP 200 on port 3200 in mock mode. Browser host/native pipe unavailable, so desktop, 390px mobile and print-preview visual checks remain unverified, explicitly recorded in the notes. No live AI calls.
+
+**Bugs:** Branch's Deal type predates contact fields on main. Used runtime field narrowing without modifying existing types. Agreed upfront and recorded receipts use the larger deduction so upfront is not subtracted twice. Main was left untouched.
+
+## 2026-12-18 · Codex: payments
+
+**Prompt:** On a new feat/payments branch from feat/invoice, build reminders, pretend-today controls, sample bank-alert matching and a payments page. New files only, mock mode, port 3200; test, commit and push.
+
+**Built:** Pure reminder stages, persistent demo date, mock-only reminder endpoint using existing provider/timeout/error imports, deterministic bank-alert matching with two fake alerts, and Payments UI with explicit match confirmation. Drafts type at 40 chars/sec with skip/reduced motion, Copy and saved-number WhatsApp links. Paid updates use existing store functions, persist sample overrides and avoid duplicate receipts. Added offline tests and NOTES-payments.md for date integration and manual checks.
+
+**Checks:** TypeScript, lint, reminder/payment/API suite and existing invoice tests passed. Offline suite blocks fetch and observed zero network calls. Local HTTP smoke checks passed for /payments and both APIs on 3200 with mock mode. Browser host/native pipe unavailable, so visual/mobile, clipboard, WhatsApp and motion checks remain unverified.
+
+**Bugs / decisions:** Kept sample due dates anchored to the real date while the demo clock advances stages. Re-read stored deals before recording settlement and cancel stale requests on input/storage changes. Ajo Circle uses existing INV-0005. No existing implementation files changed; lib/dates.ts integration is documented for later.
 
 ## 2026-12-18 · 10 · Deal page and timeline
 
