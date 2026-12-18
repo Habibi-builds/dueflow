@@ -10,7 +10,7 @@ An AI business manager for Nigerian creators. Built at Kwara AI Summit 2.0 (Crea
 
 Paste a brand's WhatsApp, Instagram or email message, in English or Pidgin.
 Dueflow pulls out the deal, flags the risky lines word for word, and drafts your reply.
-Then it plans the work, makes the invoice, matches the bank alert and chases late payments.
+Then it plans the work, makes the invoice, takes the payment (Paystack, test mode) and chases late payments.
 
 ## The problem
 
@@ -25,6 +25,8 @@ Creators get paid deals in DMs, not contracts. "Balance after campaign" with no 
 5. Open **Ajo Circle** (3 days late) and tap **Draft reminder**. The reminder gets firmer the later the payment is.
 6. Go to **Payments**, tap **Try Ajo Circle alert**, then **Match**. Dueflow finds the invoice the bank alert pays.
 7. Tap **Mark as paid**. Ajo Circle moves to Paid and the totals update.
+
+Or let Paystack confirm it: open an invoice, tap **Pay with Paystack (test)** and pay with a Paystack test card. You land back on Dueflow with "Payment confirmed by Paystack" and the deal moves to Paid.
 
 On a phone, the green **+** in the tab bar opens the paste box. The eye icon on Deals hides every amount.
 
@@ -51,6 +53,15 @@ Every answer is checked in code before you see it:
 
 Each call has a 25 second limit, with retries when the provider is busy, and errors come back as a short plain message.
 
+## Paystack (test mode only)
+
+Brands can pay an invoice through Paystack, and Dueflow only marks it paid when Paystack confirms the money. Test mode only: no real money moves.
+
+- **Key:** `PAYSTACK_SECRET_KEY`, server only. It must start with `sk_test_`; a live key is refused and Paystack stays off. With no key, every Paystack button is hidden.
+- **Pay link:** `POST /api/paystack/init` asks Paystack for a checkout link for the invoice balance, in kobo (₦120,000 = 12,000,000 kobo). The reference is the invoice number plus a short random suffix (`INV-0005-k3f9a2`), and it's saved on the deal. The invoice page has **Pay with Paystack (test)** and the same link to copy and send to the brand. Plain `fetch`, no Paystack library.
+- **Verification:** `GET /api/paystack/verify?reference=` asks Paystack for the transaction. It counts as paid only if the status is `success`, the currency is NGN, and the amount is exactly the balance in kobo that Dueflow set when it made the link (stored in the transaction's metadata). ₦1 short, ₦1 over, another currency or an abandoned payment is not paid, and the page says so plainly.
+- **Marking paid:** after checkout Paystack returns to `/pay/return`, which verifies and, if paid, marks the deal paid with the same function as Mark as paid. The page also checks the amount against the deal's current balance. The deal and Payments pages have **Check Paystack** for invoices with a link. Paid deals show "Confirmed by Paystack" with the date and channel.
+
 ## Test results
 
 Live runs on OpenRouter, `anthropic/claude-haiku-5.5`, 18 Dec 2026. Rerun them with the scripts under "Run it locally".
@@ -61,6 +72,7 @@ Live runs on OpenRouter, `anthropic/claude-haiku-5.5`, 18 Dec 2026. Rerun them w
 | `test:draft:live` | 10/10 | Under 90 words, no em dashes, fee correct, accept replies raise nothing |
 | `test:payments:live` | 21/21 | 10 reminders carry INV-0005, ₦120,000 and the due date. A bank-shorthand alert matched; debit, partial and unrelated alerts got no match |
 | `test:reminders:live` | 10/10 | After the filler-opener rule: no reminder opens with filler |
+| `test:paystack:live` | 3/3 | Paystack test API: a real checkout link is made for ₦120,000; an unpaid link is not counted as paid; an unknown reference is an error |
 
 How the live reminders open:
 
@@ -72,7 +84,7 @@ How the live reminders open:
 | 7 days late | Hello Ajo Circle team, this is a reminder that invoice INV-0005... | Good day Ajo Circle team. Dis na reminder about invoice INV-0005... |
 | 14 days late | Hi Ajo Circle team, this is a final reminder that invoice INV-0005... | Good day Ajo Circle team. Dis na final reminder for invoice INV-0005... |
 
-Mock runs (no AI calls): analyze 6/6, draft 10/10, plan 5/5, payments 26/26, plus the reminder-stage and invoice tests. Browser tests at 390px and desktop: 121 checks across 4 suites, all passing.
+Mock runs (no AI calls): analyze 6/6, draft 10/10, plan 5/5, payments 26/26, paystack 25/25 (every verify rule, live keys refused, amounts in kobo), plus the reminder-stage and invoice tests. Browser tests at 390px and desktop: 149 checks across 5 suites, all passing.
 
 ## How it was built
 
@@ -126,6 +138,7 @@ npm run dev                  # http://localhost:3000
 | `AI_PROVIDER` | `openrouter` (default) or `gemini` |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | OpenRouter key, server only. Model defaults to `anthropic/claude-haiku-5.5` |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Gemini key, server only. Model defaults to `gemini-3.8-flash` |
+| `PAYSTACK_SECRET_KEY` | Paystack **test** secret key (`sk_test_...`), server only. Live keys are refused. Empty hides Paystack |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project (not used yet) |
 
 Tests:
@@ -137,9 +150,10 @@ npm run test:plan       # timeline planner, mock
 npm run test:payments   # reminders and bank-alert matching, mock
 npm run test:invoice    # invoice maths, no AI
 npm run test:reminders  # reminder stages, pretend today, mark as paid, no network
+npm run test:paystack   # Paystack verify rules and routes, offline
 ```
 
-Add `:live` to the first four (for example `npm run test:draft:live`) to call the real AI; this uses credits. `npm run test:reminders:live` runs only the live reminder drafts.
+Add `:live` to the first four (for example `npm run test:draft:live`) to call the real AI; this uses credits. `npm run test:reminders:live` runs only the live reminder drafts. `npm run test:paystack:live` uses Paystack's test API (test key only).
 
 Never commit `.env.local`. Only `.env.example` belongs in git.
 
@@ -148,4 +162,5 @@ Never commit `.env.local`. Only `.env.example` belongs in git.
 - **Sample data only.** Every brand, number and email is made up (0800 numbers, `.example` emails).
 - **Saved in your browser.** Deals you add live in localStorage. Settings has "Reset demo data".
 - **No login.** One demo creator.
+- **Paystack is test mode only.** Live keys are refused. Because deals are saved in the browser, a payment confirms on the device that made the link.
 - **Not legal advice.** Risk flags are things worth clarifying before you accept. AI can make mistakes, so check before you send.

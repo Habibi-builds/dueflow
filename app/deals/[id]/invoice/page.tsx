@@ -8,6 +8,7 @@ import { realTodayInLagos } from "@/lib/clock";
 import { formatWhatsApp } from "@/lib/contact";
 import { getToday } from "@/lib/demo-date";
 import { buildInvoice, invoiceMoney, invoiceText } from "@/lib/invoice";
+import PaystackPay from "@/components/paystack/PaystackPay";
 
 const label = "text-[13px] font-semibold uppercase tracking-[.6px] text-[#6b7280]";
 const button = "rounded-lg border border-[#e5e7eb] bg-white px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16a34a]";
@@ -39,6 +40,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
       </div>
       <p className="mt-2 text-sm text-[#6b7280]">Choose Save as PDF in the print window.</p>
       <p role="status" className="text-sm text-[#6b7280]">{feedback}</p>
+      <PaystackPay deal={deal} today={today} onChange={setDeal} />
     </div>
     <article aria-label="Invoice" className="invoice-sheet mx-auto flex min-h-[1000px] max-w-[794px] flex-col rounded-xl border border-[#e5e7eb] bg-white p-5 text-[14px] sm:p-12">
       <header className="flex items-center justify-between gap-3">

@@ -24,6 +24,7 @@ import NegotiatePanel from "../review/NegotiatePanel";
 import OriginalMessage from "../review/OriginalMessage";
 import RiskCards from "../review/RiskCards";
 import ReminderDraft from "./ReminderDraft";
+import { CheckPaystack, PaystackConfirmed } from "../paystack/CheckPaystack";
 import Timeline from "./Timeline";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -308,6 +309,15 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
                       View invoice
                     </Link>
                   </div>
+                  <CheckPaystack
+                    deal={deal}
+                    today={today}
+                    className="mt-4"
+                    onPaid={(updated) => {
+                      setDeal(updated);
+                      setMovedTo("paid");
+                    }}
+                  />
                   {stage && stage !== "paid" && invoice.balance !== null && invoice.balance > 0 && (
                     <ReminderDraft
                       stage={stage}
@@ -320,7 +330,10 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
 
               {deal.status === "paid" && (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-[15px] font-semibold text-ink">Paid in full. Nice one.</p>
+                  <div>
+                    <p className="text-[15px] font-semibold text-ink">Paid in full. Nice one.</p>
+                    <PaystackConfirmed deal={deal} className="mt-1" />
+                  </div>
                   <Link href={`/deals/${encodeURIComponent(deal.id)}/invoice`} className={SECONDARY_BTN}>
                     View invoice
                   </Link>

@@ -12,10 +12,12 @@ import StatusPill, { type PillTone } from "@/components/StatusPill";
 import { buildInvoice, invoiceMoney } from "@/lib/invoice";
 import { reminderStage, STAGE_LABEL } from "@/lib/reminders";
 import { DRAFT_TONES, TONE_LABEL, type DraftTone } from "@/lib/draft-types";
+import { CheckPaystack, PaystackConfirmed } from "@/components/paystack/CheckPaystack";
 
 const button = "inline-flex h-11 items-center rounded-xl border border-card-border bg-card px-4 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app disabled:opacity-50 focus-visible:outline-primary";
 
-export default function PaymentRow({ deal, today, onPaid, justPaid }: { deal: Deal; today: string; onPaid: (deal: Deal) => void; justPaid: boolean }) {
+/** onConfirmed: Paystack confirmed it and the deal is already marked paid (saved). */
+export default function PaymentRow({ deal, today, onPaid, onConfirmed, justPaid }: { deal: Deal; today: string; onPaid: (deal: Deal) => void; onConfirmed: (deal: Deal) => void; justPaid: boolean }) {
   const invoice = buildInvoice(deal, deal.invoicedOn);
   const stage = reminderStage(deal, invoice, today);
   // Paid deals show what came in and when (the last payment), not the zero balance.
@@ -63,7 +65,7 @@ export default function PaymentRow({ deal, today, onPaid, justPaid }: { deal: De
   const stageTone: PillTone = stage === "paid" ? "paid" : stage?.startsWith("late") ? "overdue" : stage ? "clarify" : "waiting";
   return <motion.article initial={false} animate={{ boxShadow: justPaid && !reduced ? ["0 0 0 0 #16A34A", "0 0 0 2px #16A34A", "0 0 0 0 #16A34A"] : "none" }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="rounded-tile border border-hairline bg-card p-5 shadow-card">
     <div className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0"><h2 className="break-words text-[15px] font-semibold text-ink">{deal.brand}</h2><Link href={`/deals/${encodeURIComponent(deal.id)}/invoice`} className="mt-0.5 inline-flex items-center gap-1 break-all text-[13px] text-ink-secondary hover:text-ink">{invoice.number}</Link>{stage === "paid" ? <><p className="num mt-2 text-[30px] font-semibold text-primary">{formatNaira(paidAmount)}</p><p className="mt-1 text-sm text-ink-secondary">{paidOn ? `Paid on ${formatDay(paidOn)}` : "Paid"}</p></> : <><p className="num mt-2 text-[30px] font-semibold text-ink">{invoiceMoney(invoice.balance)}</p><p className="mt-1 text-sm text-ink-secondary">Due {formatDay(invoice.dueOn)}</p></>}</div>
+      <div className="min-w-0"><h2 className="break-words text-[15px] font-semibold text-ink">{deal.brand}</h2><Link href={`/deals/${encodeURIComponent(deal.id)}/invoice`} className="mt-0.5 inline-flex items-center gap-1 break-all text-[13px] text-ink-secondary hover:text-ink">{invoice.number}</Link>{stage === "paid" ? <><p className="num mt-2 text-[30px] font-semibold text-primary">{formatNaira(paidAmount)}</p><p className="mt-1 text-sm text-ink-secondary">{paidOn ? `Paid on ${formatDay(paidOn)}` : "Paid"}</p><PaystackConfirmed deal={deal} className="mt-1" /></> : <><p className="num mt-2 text-[30px] font-semibold text-ink">{invoiceMoney(invoice.balance)}</p><p className="mt-1 text-sm text-ink-secondary">Due {formatDay(invoice.dueOn)}</p></>}</div>
       <StatusPill tone={stageTone}>{stage ? STAGE_LABEL[stage] : "No reminder scheduled"}</StatusPill>
     </div>
     {stage !== "paid" && <div className="mt-5 flex flex-wrap items-end gap-2">
@@ -71,6 +73,7 @@ export default function PaymentRow({ deal, today, onPaid, justPaid }: { deal: De
       <button className={button} disabled={!stage || busy || invoice.balance === null || invoice.balance <= 0} onClick={draft}>{busy ? <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 animate-spin rounded-full border-2 border-card-border border-t-primary" />Writing reminder...</span> : "Draft reminder"}</button>
       <button className="h-11 rounded-xl bg-primary px-4 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover disabled:opacity-50" disabled={deal.fee === null || busy} onClick={() => onPaid(deal)}>Mark as paid</button>
     </div>}
+    {stage !== "paid" && <CheckPaystack deal={deal} today={today} onPaid={onConfirmed} className="mt-3" />}
     {message && <div className="mt-5 rounded-card border border-hairline bg-app p-4"><DraftLabel practice={practice} className="mb-2" />{!reduced && visible < message.length && <p className="mb-2 text-xs text-ink-secondary">Tap the text to show it all.</p>}<p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed" onClick={() => setVisible(message.length)}>{reduced ? message : message.slice(0, visible)}</p>{!reduced && visible < message.length && <button className="mt-2 text-sm text-primary underline" onClick={() => setVisible(message.length)}>Show full reminder</button>}<div className="mt-4 flex flex-wrap gap-2"><button className={button} onClick={copy}>Copy</button><a className={button} href={whatsapp} target="_blank" rel="noopener noreferrer">{phone ? "Open in WhatsApp" : "Open WhatsApp (choose chat)"}</a></div></div>}
     <p role="status" className="mt-2 text-sm text-ink-secondary">{feedback}</p>
   </motion.article>;

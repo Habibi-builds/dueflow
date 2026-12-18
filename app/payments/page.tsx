@@ -41,6 +41,11 @@ export default function PaymentsPage() {
     if (!setDemoDate(value)) { setFeedback("Could not save the demo date. Check the date and browser storage."); return; }
     setToday(getToday()); setFeedback(value ? "Pretend date saved. The board, tiles, deal pages and invoices use it too." : "Demo date reset to today in Lagos.");
   }
+  /** Paystack confirmed the payment; CheckPaystack already marked it paid. */
+  function confirmed(updated: Deal) {
+    setDeals(current => current.map(d => d.id === updated.id ? updated : d));
+    setJustPaid(updated.id); setMatch(null); setFeedback(`${updated.brand}: payment confirmed by Paystack. Marked as paid.`);
+  }
   function paid(deal: Deal) {
     const updated = markDealPaid(deal, today);
     if (!updated) { setFeedback("Payment was not saved. Check the fee and browser storage, then try again."); return; }
@@ -71,6 +76,6 @@ export default function PaymentsPage() {
     </section>
     <section className="flex flex-wrap items-end gap-3 rounded-tile border border-hairline bg-card p-5 shadow-card"><label htmlFor="demo-date" className="text-sm font-semibold">Pretend today is<input id="demo-date" type="date" value={today} disabled={!ready} onChange={event => { if (event.target.value) changeDate(event.target.value); }} className="mt-2 block rounded-xl border border-card-border bg-card px-3 py-2 text-sm font-normal" /></label><button className={button} disabled={!ready} onClick={() => changeDate(null)}>Reset</button><p className="w-full text-xs text-ink-secondary">Sample due dates stay fixed while you move through reminder stages.</p></section>
     <p role="status" className="text-sm text-ink-secondary">{feedback}</p>
-    <section aria-label="Invoiced deals" className="space-y-4"><h2 className="pt-2 text-[15px] font-semibold text-ink">Invoiced deals</h2>{!ready ? <p role="status" className="text-sm">Loading payments...</p> : listed.length === 0 ? <p className="text-sm text-ink-secondary">No invoiced deals yet.</p> : listed.map(deal => <PaymentRow key={`${deal.id}:${today}:${deal.status}`} deal={deal} today={today} onPaid={paid} justPaid={justPaid === deal.id} />)}</section>
+    <section aria-label="Invoiced deals" className="space-y-4"><h2 className="pt-2 text-[15px] font-semibold text-ink">Invoiced deals</h2>{!ready ? <p role="status" className="text-sm">Loading payments...</p> : listed.length === 0 ? <p className="text-sm text-ink-secondary">No invoiced deals yet.</p> : listed.map(deal => <PaymentRow key={`${deal.id}:${today}:${deal.status}`} deal={deal} today={today} onPaid={paid} onConfirmed={confirmed} justPaid={justPaid === deal.id} />)}</section>
   </div>;
 }

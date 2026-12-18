@@ -5,8 +5,9 @@ import type { Deal } from "./sample-deals";
 /**
  * Settle the full deal, re-reading storage so repeat clicks never duplicate receipts.
  * The deal keeps its place, and the board animates its card to Paid.
+ * extra: fields to save with it, e.g. the Paystack confirmation.
  */
-export function markDealPaid(deal: Deal, today: string): Deal | null {
+export function markDealPaid(deal: Deal, today: string, extra: Partial<Deal> = {}): Deal | null {
   const latest = loadUserDeals().find(d => d.id === deal.id) ?? deal;
   if (latest.status === "paid") return latest;
   if (latest.fee === null) return null;
@@ -16,6 +17,7 @@ export function markDealPaid(deal: Deal, today: string): Deal | null {
     ...latest, status: "paid", invoicedOn: latest.invoicedOn || invoice.issuedOn,
     paymentDueOn: invoice.dueOn,
     payments: remaining > 0 ? [...latest.payments, { amount: remaining, on: today }] : latest.payments,
+    ...extra,
   };
   if (!upsertDeal(updated)) return null;
   markMoved(updated.id, latest.status);

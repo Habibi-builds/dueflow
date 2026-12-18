@@ -17,6 +17,8 @@
     "test:payments:live": "tsx scripts/test-payments-ai.ts --live",
     "test:reminders:live": "tsx scripts/test-payments-ai.ts --live --reminders-only",
     "test:invoice": "tsx scripts/test-invoice.ts",
+    "test:paystack": "tsx scripts/test-paystack.ts",
+    "test:paystack:live": "tsx scripts/test-paystack.ts --live",
     "test:reminders": "tsx scripts/test-reminders.ts"
   },
   "dependencies": {

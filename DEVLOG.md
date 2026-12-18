@@ -338,3 +338,53 @@
 - **Browser on 3123:** redesign 34/34, deal page 30/30, payment flow 30/30, pages 27/27. The test counts were updated for 15 deals, 10 paid and 11 invoices. Paid this month is ₦375,000 and paid invoices total ₦825,000, both checked by hand.
 
 **Bugs:** "Due this week" fell below the fold on desktop once the deal list got longer (the deal list spanned two grid rows and stretched them). Fixed by stacking the right column.
+
+## 2026-12-18 · 16 · Paystack (test mode) to confirm payments
+
+**Prompt:** Add Paystack, test mode only. The secret key is server only, missing means hidden, and anything that isn't sk_test_ is refused. Plain fetch. /api/paystack/init, /api/paystack/verify (paid only if success, exact balance in kobo, NGN), pay button and copyable link on the invoice, /pay/return marks paid, Check Paystack on the deal and Payments, "Confirmed by Paystack" on paid deals. README, DEVLOG, test with the test card on localhost, commit and push.
+
+**Built:**
+- `lib/paystack.ts` (server only):
+  - Key check: missing means off, not `sk_test_` means refused.
+  - Initialize and verify calls, with a 15s limit.
+  - `checkTransaction`, the verify rule. Paid only if the status is "success", the currency is NGN, the reference matches, and the amount equals the `expected_kobo` that init wrote into the transaction's metadata.
+- Routes:
+  - `GET /api/paystack/status` returns `{ enabled }`.
+  - `POST /api/paystack/init { dealId, deal }`.
+  - `GET /api/paystack/verify?reference=`.
+  - Deals live in the browser, so init gets the deal from the page, works out the balance itself, and the page saves the returned reference on the deal (`deal.paystack`).
+- Placeholder email is `billing@<brand>.example.com`. Paystack rejects the `.example` TLD our sample emails use, so those become `.example.com`, which is still reserved and never a real inbox.
+- `lib/paystack-client.ts`:
+  - Status hook: buttons stay hidden until the server says a test key is set.
+  - Link maker: reuses the link while the balance is unchanged.
+  - `confirmPaystack`: verifies, rechecks the amount against the deal's current balance, then calls `markDealPaid` (now takes optional extra fields, so it saves the Paystack date and channel).
+- UI:
+  - Invoice: "Pay with Paystack (test)", "Get payment link", the link with Copy link. Hidden in print.
+  - `/pay/return`: green tick and "Payment confirmed by Paystack", or "Not paid" with the plain reason.
+  - "Check Paystack" on the deal page and Payments rows.
+  - "Confirmed by Paystack, 18 Dec, card" on paid deals.
+- `.env.example` has `PAYSTACK_SECRET_KEY=`. New `npm run test:paystack` (offline) and `test:paystack:live` (Paystack test API).
+
+**Checks:**
+- `test:paystack`: 25/25 offline. Covers:
+  - Every verify rule: abandoned, failed, ₦1 short, ₦1 over, USD, not our link, other reference.
+  - Live and public keys refused by all routes.
+  - Kobo maths, the fields init sends, and bad input.
+- `test:paystack:live` (test key): 3/3. A real checkout link for ₦120,000, an unpaid link not counted as paid, an unknown reference treated as an error.
+- Browser on 3123, with the test key: 28/28.
+  - Real link made, saved and reused. Real unpaid verify shows "Not paid yet" on the deal page and on `/pay/return`.
+  - With a stubbed paid answer:
+    - A wrong amount isn't marked paid.
+    - A paid answer marks the deal paid once (returning again adds nothing).
+    - "Confirmed by Paystack" shows on the deal, the invoice and Payments, and the card is under Paid.
+    - Check Paystack works from Payments and the deal page.
+  - 390px has no sideways scroll, and print hides the controls.
+  - A server with no key shows no buttons and init refuses.
+- Earlier suites 34/30/30/27, mock tests all pass, 0 console errors.
+
+**Not done here:** the actual test-card payment. Paystack's checkout is behind a Cloudflare bot check that never clears in an automated browser, and I didn't try to get around it. So the paid answer was stubbed in the browser test. The card step needs a person in a normal browser.
+
+**Bugs:**
+- Paystack rejected `.example` emails ("must be a valid email"). Fixed with `.example.com`.
+- My console check blocked every `/api` call, including the new status check, and reported that as errors. It now lets that one GET through.
+- On a phone, the invoice number on `/pay/return` broke across lines. It now stays on one line.

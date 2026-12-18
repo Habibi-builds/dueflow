@@ -46,6 +46,18 @@ export type Deal = {
   analysis?: DealAnalysis;
   /** The last reply drafted on the review page before saving. */
   draft?: SavedDraft;
+  /** Paystack test-mode payment link for the invoice, and the confirmation once Paystack says it's paid. */
+  paystack?: PaystackInfo;
+};
+
+export type PaystackInfo = {
+  reference: string;
+  url: string;
+  /** Naira asked for: the invoice balance when the link was made. */
+  amount: number;
+  createdOn: string;
+  confirmedAt?: string;
+  channel?: string;
 };
 
 export const SAMPLE_BRIEF =
