@@ -44,3 +44,26 @@
 - "Due this week" dates wrapped onto two lines ("Sun 20 / Dec"). Fixed by widening the date column and stopping the wrap.
 - On a 390px phone, the textarea cut off the last line of the sample brief. Fixed by making it taller on mobile.
 - Testing note: headless Edge won't render narrower than 496px, so I checked 390px by loading the page inside a 390px iframe.
+
+## 2026-12-18 · 04 · Git setup and first push
+
+**Prompt:** git init, check status (no .env.local, only .env.example), commit "Deals page with sample data", push to GitHub main.
+
+**Built:** Repo set up on `main`. First commit `1815e43` pushed to github.com/Habibi-builds/dueflow. Before committing I checked: `.env.example` was the only env file, and a scan for keys found nothing.
+
+**Bugs:** A design-check plugin had left a cache file (`.impeccable/hook.cache.json`, holding a session ID and local paths). Added `.impeccable/` to `.gitignore` so it stays out of the public repo.
+
+## 2026-12-18 · 05 · Deal analyzer API
+
+**Prompt:** Build the deal analyzer on the server with Gemini structured output. Check every risk quote really appears in the message. Add a 5-brief test script. No UI.
+
+**Built:**
+- `lib/analyze.ts`: calls Gemini (`gemini-3.8-flash`, the current Flash model per ai.google.dev) with a fixed response schema. The prompt says: never invent, null when not stated, quote word for word, talk like a Nigerian talent manager, no legal language, and ignore any instructions written in the message.
+- Check-the-agent step (`verifyRiskQuotes`): an exact quote passes. A quote that differs only in spacing, quote marks or capitals is swapped for the exact text from the message. Anything else is dropped and logged.
+- `POST /api/analyze`: takes `{ text }` and returns the deal JSON. Gives a plain error for empty input (400), input that's too long (413), or a Gemini failure (502).
+- `npm run test:analyze`: 5 briefs (A to E). Checks the fee, that every quote appears in the brief, that A has a high ad-usage risk, that D lists the fee as missing, and that E has no high risks. Result: 5/5 pass.
+- `.env.example` now has `GEMINI_MODEL=gemini-3.8-flash`. README updated.
+
+**Bugs:**
+- First test run: Gemini returned 503 "high demand" on 4 of 5 calls. Added retries on 503/429 (waits 1.5s, then 4s). The second run passed 5/5, with one retry along the way.
+- Still open: the full run took about 6 minutes, so some calls are slow and there's no timeout yet.

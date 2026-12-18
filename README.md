@@ -15,7 +15,7 @@ A brand sends a creator a deal on WhatsApp, Instagram or email, in English or Pi
 
 All data in this project is sample data. There is no real personal information.
 
-**Status:** early build. So far there is only the app shell: the sidebar, the Deals header and the stat tiles, showing sample numbers.
+**Status:** early build. The Deals page runs on sample data. The deal analyzer API (`POST /api/analyze`) works but is not wired to the page yet.
 
 ## How to run it
 
@@ -36,13 +36,21 @@ Values for `.env.local`:
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon (public) key |
 | `GEMINI_API_KEY` | Google Gemini API key. Used only on the server, never sent to the browser. |
+| `GEMINI_MODEL` | Gemini model for the analyzer. Defaults to `gemini-3.8-flash`. |
+
+To test the deal analyzer against 5 sample briefs (this calls the real Gemini API):
+
+```bash
+npm run test:analyze
+```
 
 Never commit `.env.local` or any other `.env` file. Only `.env.example` belongs in git.
 
 ## AI agents and tools used
 
 - **Claude Code** (Anthropic) wrote the code with us during the hackathon. Every step is logged in [DEVLOG.md](DEVLOG.md).
-- **Gemini API** (Google) does the AI work inside the app, such as reading deal messages and drafting replies. It is called only from server routes in `app/api/*`.
+- **Gemini API** (Google), model `gemini-3.8-flash`, does the AI work inside the app. It reads a brand's message and returns the deal as structured JSON, using a fixed schema. It is called only from server routes in `app/api/*`.
+- **Checking the agent:** Gemini's output is checked before it's used. Every risk Gemini flags must quote the brand's message word for word. Any risk whose quote isn't really in the message is dropped and logged (`verifyRiskQuotes` in `lib/analyze.ts`).
 
 ## Open-source code used
 
@@ -55,5 +63,7 @@ We used these libraries as they are. We did not copy code from other projects.
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) 3 | Styling | MIT |
 | [Framer Motion](https://github.com/motiondivision/motion) | Animation | MIT |
 | [supabase-js](https://github.com/supabase/supabase-js) | Database client | MIT |
+| [@google/genai](https://github.com/googleapis/js-genai) | Gemini API client | Apache-2.0 |
+| [tsx](https://github.com/privatenumber/tsx) | Runs the TypeScript test script | MIT |
 | [Inter](https://github.com/rsms/inter) | Font, via `next/font` | SIL OFL 1.1 |
 | TypeScript, PostCSS, Autoprefixer, ESLint | Build tooling | Apache-2.0 / MIT |
