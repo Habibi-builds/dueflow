@@ -270,3 +270,14 @@
 - Settings: the profile card stretched to the height of the Demo controls card. Cards now align to the top.
 - The reset dialog's hover colour wasn't in the palette. Uses opacity instead.
 - My reset test looked for "Pretend today" anywhere on the page and matched the picker's label. Now checks the header chip.
+
+## 2026-12-18 · 13 · Live test
+
+**Prompt:** Live test: run test:analyze:live, test:draft:live and test:payments:live once each.
+
+**Ran:** OpenRouter, `anthropic/claude-haiku-5.5`, each script once.
+- `test:analyze:live`: 6/6. Every fee right, every risk quote found word for word in the brief (0 dropped), brief F's phone and email extracted. 2.8s to 6.8s per brief.
+- `test:draft:live`: 10/10. All under 90 words, no em dashes, fee correct, accept replies address nothing.
+- `test:payments:live`: 21/21. 10 reminders (5 stages, friendly and Pidgin) all carry INV-0005, ₦120,000 and the due date. Alert matching: sample match and the bank-shorthand alert ("Amt:120,000.00 CR ... AJO CIRCLE LTD", which the mock rule-based matcher misses) matched INV-0005; unmatched, debit and partial alerts correctly got no match.
+
+**Noticed (not changed):** several live reminders open with "hope you're doing well". The check only strips "I hope this message finds you well"-style openers, so these pass. Worth tightening the prompt if it bothers you.
