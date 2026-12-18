@@ -45,15 +45,41 @@ function smoothPath(pts: Pt[]): string {
 }
 
 /**
+ * The points a line bends at: the first day, each day the total changes, and the last day.
+ * Drawing the monotone curve through these (not every flat day) turns the daily running total
+ * into a smooth rise instead of steps, and it still passes through every real total.
+ */
+function knots(pts: Pt[]): Pt[] {
+  return pts.filter((p, i) => i === 0 || i === pts.length - 1 || p.y !== pts[i - 1].y);
+}
+
+/** y of a left-to-right path at a given x, found by bisecting along its length. */
+function yOnPath(path: SVGPathElement | null, x: number): number | null {
+  if (!path) return null;
+  const total = path.getTotalLength();
+  if (!total) return null;
+  let lo = 0;
+  let hi = total;
+  for (let k = 0; k < 24; k++) {
+    const mid = (lo + hi) / 2;
+    if (path.getPointAtLength(mid).x < x) lo = mid;
+    else hi = mid;
+  }
+  return path.getPointAtLength(hi).y;
+}
+
+/**
  * Money flow: solid green = money paid in (cumulative), dashed grey = expected (open invoices on
  * their due dates). Plain SVG and framer-motion. The green line draws in; switching range redraws.
  */
 export default function MoneyChart({ deals, today }: { deals: Deal[]; today: string }) {
   const { money } = useUI();
-  const [range, setRange] = useState<FlowRange>("1M");
+  const [range, setRange] = useState<FlowRange>("3M");
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const paidRef = useRef<SVGPathElement>(null);
+  const expRef = useRef<SVGPathElement>(null);
 
   useEffect(() => {
     const el = box.current;
@@ -72,8 +98,8 @@ export default function MoneyChart({ deals, today }: { deals: Deal[]; today: str
   const todayIndex = points.findIndex((p) => p.date === today);
   const paidPts = points.flatMap((p, i) => (p.paid === null ? [] : [{ x: x(i), y: y(p.paid) }]));
   const expPts = points.map((p, i) => ({ x: x(i), y: y(p.expected) }));
-  const paidPath = smoothPath(paidPts);
-  const expPath = smoothPath(expPts);
+  const paidPath = smoothPath(knots(paidPts));
+  const expPath = smoothPath(knots(expPts));
   const end = paidPts[paidPts.length - 1];
   const shown = active !== null ? points[active] : null;
 
@@ -117,6 +143,7 @@ export default function MoneyChart({ deals, today }: { deals: Deal[]; today: str
             )}
             <g key={range}>
               <motion.path
+                ref={expRef}
                 d={expPath}
                 fill="none"
                 stroke="#9CA3AF"
@@ -128,6 +155,7 @@ export default function MoneyChart({ deals, today }: { deals: Deal[]; today: str
                 transition={{ duration: 0.4, ease: EASE, delay: 0.2 }}
               />
               <motion.path
+                ref={paidRef}
                 d={paidPath}
                 fill="none"
                 stroke="#16A34A"
@@ -148,8 +176,8 @@ export default function MoneyChart({ deals, today }: { deals: Deal[]; today: str
             {shown && active !== null && (
               <g>
                 <line x1={x(active)} x2={x(active)} y1={PAD.top} y2={H - PAD.bottom} stroke="#E5E7EB" />
-                <circle cx={x(active)} cy={y(shown.expected)} r={3} fill="#FFFFFF" stroke="#9CA3AF" strokeWidth={1.5} />
-                {shown.paid !== null && <circle cx={x(active)} cy={y(shown.paid)} r={3.5} fill="#16A34A" stroke="#FFFFFF" strokeWidth={1.5} />}
+                <circle cx={x(active)} cy={yOnPath(expRef.current, x(active)) ?? y(shown.expected)} r={3} fill="#FFFFFF" stroke="#9CA3AF" strokeWidth={1.5} />
+                {shown.paid !== null && <circle cx={x(active)} cy={yOnPath(paidRef.current, x(active)) ?? y(shown.paid)} r={3.5} fill="#16A34A" stroke="#FFFFFF" strokeWidth={1.5} />}
               </g>
             )}
             {points.length > 0 && (

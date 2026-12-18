@@ -39,11 +39,12 @@ function request(a: DealAnalysis, kind: DraftKind, tone: DraftTone): DraftReques
   };
 }
 
-const BANNED = /hope (this|my) (message|email) finds you well|\b(clause|liability|indemnif\w*|breach|hereby|pursuant)\b/i;
+const BANNED = /\b(clause|liability|indemnif\w*|breach|hereby|pursuant)\b/i;
 const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s.padEnd(n));
 
 async function main() {
-  const { draftReply } = await import("../lib/draft");
+  const { draftReply, checkDraft } = await import("../lib/draft");
+  const { FILLER_PHRASE } = await import("../lib/filler");
   const { activeProvider } = await import("../lib/analyze");
   const { provider, model } = activeProvider();
   console.log(`${LIVE ? "LIVE" : "MOCK"} run. Provider: ${provider}  Model: ${model}\n`);
@@ -61,7 +62,7 @@ async function main() {
         const checks = {
           words: words < 90,
           noDash: !/—/.test(r.message),
-          clean: !BANNED.test(r.message),
+          clean: !BANNED.test(r.message) && !FILLER_PHRASE.test(r.message),
           fee: r.message.includes("₦150,000"),
           addresses:
             kind === "accept"
@@ -87,6 +88,22 @@ async function main() {
   console.log("|" + widths.map((w) => "-".repeat(w + 2)).join("|") + "|");
   rows.forEach((r) => console.log(line(r)));
   console.log(`\n${rows.length - failures}/${rows.length} drafts passed`);
+
+  // The check step, fed replies that open with filler (offline, both modes).
+  const req = request(DEALS[0].analysis, "accept", "friendly");
+  const fillers = [
+    "Hi Bloom Skincare, I hope you're doing well! Thanks for the offer, I'm happy to do 3 reels and 5 stories for ₦150,000.",
+    "Hello! Hope this message finds you well. Just checking in. Confirming 3 reels and 5 stories for ₦150,000.",
+    "How far! Hope say una dey fine. I go do the 3 reels and 5 stories for ₦150,000.",
+  ];
+  let fillerFails = 0;
+  for (const text of fillers) {
+    const out = checkDraft({ message: text, addresses: [] }, req).message;
+    const ok = !FILLER_PHRASE.test(out) && out.includes("₦150,000") && /^[A-Z]/.test(out);
+    if (!ok) fillerFails++;
+    console.log(`${ok ? "PASS" : "FAIL"}  filler removed: ${out}`);
+  }
+  failures += fillerFails;
   process.exit(failures ? 1 : 0);
 }
 

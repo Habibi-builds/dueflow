@@ -15,6 +15,7 @@
     "test:plan:live": "tsx scripts/test-plan.ts --live",
     "test:payments": "tsx scripts/test-payments-ai.ts",
     "test:payments:live": "tsx scripts/test-payments-ai.ts --live",
+    "test:reminders:live": "tsx scripts/test-payments-ai.ts --live --reminders-only",
     "test:invoice": "tsx scripts/test-invoice.ts",
     "test:reminders": "tsx scripts/test-reminders.ts"
   },

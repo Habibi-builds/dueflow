@@ -8,6 +8,8 @@ import { existsSync } from "node:fs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const LIVE = process.argv.includes("--live");
+// --reminders-only: just the reminder drafts (and the offline checks), no alert matching calls.
+const REMINDERS_ONLY = process.argv.includes("--reminders-only");
 process.env.AI_MOCK = LIVE ? "false" : "true";
 
 const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s.padEnd(n));
@@ -15,6 +17,7 @@ const pad = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" 
 async function main() {
   const { activeProvider } = await import("../lib/analyze");
   const { draftReminder, checkReminder } = await import("../lib/reminder");
+  const { FILLER_PHRASE } = await import("../lib/filler");
   const { matchPayment, verifyMatch } = await import("../lib/match-payment");
   const { SAMPLE_ALERTS } = await import("../lib/ai/match-alert-mock");
   const { provider, model } = activeProvider();
@@ -37,7 +40,7 @@ async function main() {
     for (const tone of ["friendly", "pidgin"] as const) {
       try {
         const { message } = await draftReminder({ stage, tone, invoice });
-        const ok = message.includes("INV-0005") && message.includes("120,000") && !/—/.test(message) && message.split(/\s+/).length <= 90;
+        const ok = message.includes("INV-0005") && message.includes("120,000") && !/—/.test(message) && message.split(/\s+/).length <= 90 && !FILLER_PHRASE.test(message);
         row("reminder", `${stage}/${tone}`, ok, message);
       } catch (err) {
         row("reminder", `${stage}/${tone}`, false, (err as Error).message);
@@ -53,7 +56,7 @@ async function main() {
     { id: "debit", text: "Debit alert. Amount NGN 120,000.00 to Ajo Circle.", expect: null },
     { id: "partial", text: "CREDIT alert: NGN 60,000.00 from Ajo Circle, ref INV-0005", expect: null },
   ];
-  for (const a of alerts) {
+  for (const a of REMINDERS_ONLY ? [] : alerts) {
     try {
       const m = await matchPayment(a.text, open);
       const got = m.invoice?.number ?? null;
@@ -72,6 +75,18 @@ async function main() {
   let threw = false;
   try { checkReminder({ message: "INV-0005 balance is ₦150,000." }, req); } catch { threw = true; }
   row("check", "reminder wrong amount rejected", threw, threw ? "rejected" : "accepted");
+  const fillers = [
+    "Hi Ajo Circle, I hope you're doing well! INV-0005 for ₦120,000 was due on 15 December.",
+    "Hello Ajo Circle,\n\nHope this finds you well. Just checking in. INV-0005 (₦120,000) was due 15 December.",
+    "Hi Ajo Circle! How are you doing? Trust your week is going great. INV-0005 for ₦120,000 is now late.",
+    "Ajo Circle, I hope say una dey fine. Abeg INV-0005 for ₦120,000 don pass due date.",
+  ];
+  for (const [i, text] of fillers.entries()) {
+    const out = checkReminder({ message: text }, req);
+    row("check", `reminder filler opener ${i + 1}`, !FILLER_PHRASE.test(out) && out.includes("INV-0005") && /^\S/.test(out), out);
+  }
+  const fact = checkReminder({ message: "Just checking in on INV-0005: ₦120,000 was due 15 December." }, req);
+  row("check", "filler clause with facts kept", fact.includes("₦120,000") && fact.includes("INV-0005"), fact);
   const wrongAmount = verifyMatch({ is_credit: true, amount: 42000, invoice_number: "INV-0005", reason: "" }, SAMPLE_ALERTS.matching, open);
   row("check", "match wrong amount rejected", wrongAmount.invoice === null, wrongAmount.reason);
   const unknownInv = verifyMatch({ is_credit: true, amount: 120000, invoice_number: "INV-9999", reason: "" }, SAMPLE_ALERTS.matching, open);

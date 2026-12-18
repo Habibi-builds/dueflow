@@ -2,6 +2,7 @@
 // Server only. Same provider switch, timeout, retries and error codes as lib/analyze.ts.
 
 import type { Risk } from "./analysis-types";
+import { stripFiller } from "./filler";
 import { activeProvider, type ProviderName } from "./analyze";
 import { AnalyzeError, type AnalyzeErrorCode, withTimeoutAndRetry } from "./ai/errors";
 import { DRAFT_GEMINI_SCHEMA, DRAFT_JSON_SCHEMA, draftSystemPrompt, draftUserMessage, MAX_DRAFT_WORDS } from "./ai/draft-prompt";
@@ -68,7 +69,7 @@ export function parseDraftRequest(body: unknown): DraftRequest | string {
 
 /**
  * Cleans a reply and checks it against the rules:
- * em dashes and "hope this message finds you well" are removed, placeholders are removed,
+ * em dashes and filler openers ("Hope you're doing well", "Just checking in") are removed, placeholders are removed,
  * addresses keep only titles of risks we actually sent (none for accept), long replies are logged.
  */
 export function checkDraft(raw: unknown, req: DraftRequest): DraftResult {
@@ -82,10 +83,10 @@ export function checkDraft(raw: unknown, req: DraftRequest): DraftResult {
     message = message.replace(/\s*—\s*/g, ", ").replace(/\s–\s/g, ", ");
     fixes.push("removed em dashes");
   }
-  const opener = /[^.!?\n]*hope (this|my) (message|email|note) finds you well[^.!?\n]*[.!?]?\s*/gi;
-  if (opener.test(message)) {
-    message = message.replace(opener, "");
-    fixes.push('removed "hope this message finds you well"');
+  const filler = stripFiller(message);
+  if (filler.removed) {
+    message = filler.text;
+    fixes.push("removed a filler opener");
   }
   if (/\[[^\]]*name[^\]]*\]/i.test(message)) {
     message = message.replace(/\s*\[[^\]]*name[^\]]*\]/gi, "");

@@ -1,13 +1,14 @@
 ﻿import type { Deal } from "./sample-deals";
 import { addDays, todayInLagos } from "./dates";
 import { formatNaira } from "./format";
+import { PAST_JOB_IDS } from "./sample-deals";
 
 export const SAMPLE_PROFILE = { name: "Tobi Adeyemi", bank: "Sample Bank", account: "0000000000" };
 
 // Sample numbers are fixed. Saved deals use a deterministic ID-derived number,
 // independent of localStorage order, reloads or other browsers.
 export function invoiceNumber(id: string): string {
-  const sampleIds = ["bloom-skincare", "glow-lab", "pocket-plan", "kwara-kicks", "ajo-circle", "tasty-bites-ilorin"];
+  const sampleIds = ["bloom-skincare", "glow-lab", "pocket-plan", "kwara-kicks", "ajo-circle", "tasty-bites-ilorin", ...PAST_JOB_IDS];
   const index = sampleIds.indexOf(id);
   if (index >= 0) return `INV-${String(index + 1).padStart(4, "0")}`;
   let hash = BigInt("14695981039346656037");

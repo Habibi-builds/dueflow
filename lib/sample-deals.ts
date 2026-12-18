@@ -68,6 +68,61 @@ const BLOOM_RISKS: Risk[] = [
   },
 ];
 
+type PastJob = {
+  id: string;
+  brand: string;
+  channel: Channel;
+  fee: number;
+  tasks: string[];
+  message: string;
+  /** Days before today: brief received, work posted, invoice sent. */
+  received: number;
+  posted: number;
+  invoiced: number;
+  /** [days before today, amount]. Sums to the fee. */
+  paid: [number, number][];
+  contact: number;
+  email: string;
+};
+
+// Earlier jobs, all paid, spread over the last 3 months so the money chart has a history.
+const PAST_JOBS: PastJob[] = [
+  { id: "zobo-republic", brand: "Zobo Republic", channel: "Instagram", fee: 45_000, tasks: ["2 reels"], message: "Zobo Republic here. 2 reels showing our new chilled zobo, 45k, paid within a week of invoice.", received: 95, posted: 90, invoiced: 89, paid: [[84, 45_000]], contact: 7, email: "hello@zoborepublic.example" },
+  { id: "thrift-hub-lagos", brand: "Thrift Hub Lagos", channel: "TikTok", fee: 35_000, tasks: ["1 TikTok haul", "3 stories"], message: "Hi! Thrift Hub Lagos. 1 TikTok haul video and 3 stories, 35k. We pay once it's live.", received: 83, posted: 79, invoiced: 79, paid: [[77, 35_000]], contact: 8, email: "team@thrifthub.example" },
+  { id: "chop-box-abuja", brand: "Chop Box Abuja", channel: "Email", fee: 180_000, tasks: ["1 YouTube integration", "2 reels"], message: "Good afternoon. Chop Box Abuja would like 1 YouTube integration and 2 reels for our meal boxes. 180k, half upfront, half within 7 days of posting.", received: 75, posted: 62, invoiced: 62, paid: [[70, 90_000], [57, 90_000]], contact: 9, email: "marketing@chopbox.example" },
+  { id: "mama-put-express", brand: "Mama Put Express", channel: "WhatsApp", fee: 50_000, tasks: ["1 food review reel"], message: "Boss, Mama Put Express. 1 food review reel for our delivery app, 50k. We go pay after you post.", received: 60, posted: 54, invoiced: 54, paid: [[49, 50_000]], contact: 10, email: "orders@mamaputexpress.example" },
+  { id: "adire-lane", brand: "Adire Lane", channel: "Instagram", fee: 90_000, tasks: ["1 lookbook reel", "5 stories"], message: "Adire Lane here. 1 lookbook reel and 5 stories for our new collection. 90k, paid within 10 days of invoice.", received: 52, posted: 45, invoiced: 44, paid: [[38, 90_000]], contact: 11, email: "studio@adirelane.example" },
+  { id: "naija-fit-club", brand: "Naija Fit Club", channel: "WhatsApp", fee: 120_000, tasks: ["4 workout reels"], message: "Naija Fit Club. We need 4 workout reels for January signups, 120k. 60k first, balance when the last one posts.", received: 48, posted: 32, invoiced: 32, paid: [[45, 60_000], [29, 60_000]], contact: 12, email: "coach@naijafit.example" },
+  { id: "suya-spot-ilorin", brand: "Suya Spot Ilorin", channel: "WhatsApp", fee: 30_000, tasks: ["1 reel", "3 stories"], message: "Suya Spot Ilorin here. Come cover our Friday night opening, 1 reel and 3 stories. 30k.", received: 30, posted: 26, invoiced: 26, paid: [[24, 30_000]], contact: 13, email: "hello@suyaspot.example" },
+  { id: "paystride", brand: "Paystride", channel: "Email", fee: 150_000, tasks: ["1 YouTube integration", "2 X posts"], message: "Hi, Paystride here. 1 YouTube integration and 2 X posts about our transfer app. 150k, net 7 from invoice.", received: 34, posted: 21, invoiced: 21, paid: [[16, 150_000]], contact: 14, email: "creators@paystride.example" },
+  { id: "kola-and-co", brand: "Kola & Co", channel: "Instagram", fee: 65_000, tasks: ["2 feed posts", "1 reel"], message: "Kola & Co. 2 feed posts and 1 reel for our gift boxes, 65k within a week of posting.", received: 22, posted: 15, invoiced: 15, paid: [[10, 65_000]], contact: 15, email: "gifts@kolaandco.example" },
+];
+
+export const PAST_JOB_IDS = PAST_JOBS.map((j) => j.id);
+
+function pastJob(j: PastJob, d: (n: number) => string): Deal {
+  const upfront = j.paid.length > 1 ? j.paid[0][1] : null;
+  return {
+    id: j.id,
+    brand: j.brand,
+    channel: j.channel,
+    status: "paid",
+    fee: j.fee,
+    receivedOn: d(-j.received),
+    deliverables: j.tasks.map((task) => ({ task, due: d(-j.posted), done: true })),
+    payments: j.paid.map(([days, amount]) => ({ amount, on: d(-days) })),
+    invoicedOn: d(-j.invoiced),
+    paymentDueOn: d(-j.invoiced + 7),
+    upfrontAmount: upfront,
+    balanceAmount: j.fee - (upfront ?? 0),
+    acceptedOn: d(-j.received + 1),
+    brandWhatsApp: `23480000000${String(j.contact).padStart(2, "0")}`,
+    brandEmail: j.email,
+    message: j.message,
+    unclearTerms: [],
+  };
+}
+
 export function getSampleDeals(today: string): Deal[] {
   const d = (n: number) => addDays(today, n);
 
@@ -208,5 +263,6 @@ export function getSampleDeals(today: string): Deal[] {
       paymentDueOn: d(-2),
       unclearTerms: [],
     },
+    ...PAST_JOBS.map((j) => pastJob(j, d)),
   ];
 }

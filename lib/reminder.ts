@@ -2,6 +2,7 @@
 // as analyze, draft and plan. Mock mode uses the hand-written fixtures in ai/reminder-mock.ts.
 
 import { activeProvider, type ProviderName } from "./analyze";
+import { stripFiller } from "./filler";
 import { AnalyzeError, type AnalyzeErrorCode, withTimeoutAndRetry } from "./ai/errors";
 import { callGemini } from "./ai/gemini";
 import { MOCK_DELAY_MS } from "./ai/mock";
@@ -68,7 +69,7 @@ async function rawReminder(provider: ProviderName, req: ReminderRequest): Promis
 }
 
 /**
- * The reminder's "check the agent" step. Removes em dashes, the stock opener and [placeholders].
+ * The reminder's "check the agent" step. Removes em dashes, filler openers and [placeholders].
  * Any naira amount other than the balance is an invented figure: the reply is rejected.
  * If the invoice number or balance is missing, a short line with them is added. Fixes are logged.
  */
@@ -82,10 +83,10 @@ export function checkReminder(raw: unknown, req: ReminderRequest): string {
     message = message.replace(/\s*—\s*/g, ", ").replace(/\s–\s/g, ", ");
     fixes.push("removed em dashes");
   }
-  const opener = /^(.*?\b)?I hope (this|you|the) [^.!?]*(well|good health)[.!]?\s*/i;
-  if (opener.test(message)) {
-    message = message.replace(opener, "$1").trim();
-    fixes.push("removed stock opener");
+  const filler = stripFiller(message);
+  if (filler.removed) {
+    message = filler.text;
+    fixes.push("removed a filler opener");
   }
   if (/\[[^\]]{1,30}\]/.test(message)) {
     message = message.replace(/\s*\[[^\]]{1,30}\]/g, "").replace(/\s+([,.!?])/g, "$1").trim();

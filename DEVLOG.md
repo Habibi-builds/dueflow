@@ -311,3 +311,30 @@
 - Amount asides ("₦100,000 paid") weren't masked by the eye toggle.
 - The mobile wordmark link was only 25px tall. It is now 44px.
 - The sheet re-ran its open effect when the parent re-rendered. It now keeps onClose in a ref.
+
+## 2026-12-18 · 15 · Final polish: chart, filler openers, live check, README
+
+**Prompt:** Smooth chart with 3 months of past paid deals and default 3M; no filler openers in replies and reminders; check every page on the live Vercel site for console errors; live test reminder drafts only; rewrite README for judges.
+
+**Built:**
+- **Sample history:** 9 past paid jobs (fictional brands, ₦30,000 to ₦180,000, 2 of them paid in two parts) spread over the last 3 months (`PAST_JOBS` in `lib/sample-deals.ts`). They take invoice numbers INV-0007 to INV-0015, so existing numbers like INV-0005 don't change.
+- **Chart:**
+  - The line already used a monotone curve, but it went through every day, so flat days made steps. It now bends only on the days the total changes, so the rise is smooth and still passes through every real total.
+  - The hover dot sits on the drawn line.
+  - Default range is 3M.
+- **Home (desktop):** "Due this week" now sits right under "Needs attention" instead of being pushed down by the longer deal list.
+- **Filler openers:**
+  - New `lib/filler.ts`, used by both the draft and reminder checks. It removes "hope you're doing well", "hope this finds you well", "just checking in", "how are you", the Pidgin versions and similar.
+  - It only removes a clause if it is pure filler; a clause with a number or ₦ is kept.
+  - Both prompts now say "start with the point".
+  - The tests fail on any filler phrase and include offline cases.
+  - New `npm run test:reminders:live` runs only the live reminder drafts.
+- **README:** rewritten for judges. Live link, screenshot, tour, AI routes and checks, test tables, how it was built, limits.
+
+**Checks:**
+- **Live site:** dueflow-coral.vercel.app, 8 pages (home, review, 2 deals, invoice, invoices, payments, settings) at desktop and 390px. 0 console errors, 0 page errors, 0 failed requests. API calls were blocked during the check, so no AI was called.
+- **Live test (reminders only):** 10/10. Every reminder starts with the point ("Hi Ajo Circle team, a quick heads-up that invoice INV-0005...").
+- **Mock tests:** analyze 6/6, draft 10/10, plan 5/5, payments 26/26, reminders and invoice pass.
+- **Browser on 3123:** redesign 34/34, deal page 30/30, payment flow 30/30, pages 27/27. The test counts were updated for 15 deals, 10 paid and 11 invoices. Paid this month is ₦375,000 and paid invoices total ₦825,000, both checked by hand.
+
+**Bugs:** "Due this week" fell below the fold on desktop once the deal list got longer (the deal list spanned two grid rows and stretched them). Fixed by stacking the right column.

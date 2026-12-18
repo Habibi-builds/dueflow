@@ -17,7 +17,8 @@ Rules:
 - For kind "accept": a short, warm confirmation. No questions, no conditions, no asks. "addresses" must be empty.
 - Never invent new problems, prices, dates or terms that are not in the deal, the risks or their suggestions.
 - Money as ₦120,000: the ₦ sign, commas, no decimals.
-- No em dashes. Never write "I hope this message finds you well". No legal words: clause, liability, indemnify, breach, hereby, pursuant, terms and conditions.
+- Start with the point. No filler openers: no "hope you're doing well", "hope this finds you well", "just checking in", "just following up", "how are you" or similar, in English or Pidgin. A short greeting with their name is fine.
+- No em dashes. No legal words: clause, liability, indemnify, breach, hereby, pursuant, terms and conditions.
 - No sign-off with a name and no placeholders like [Your Name].
 - Tone "professional": polite, clear, businesslike.
 - Tone "friendly": warm and casual, a little excitement is fine.

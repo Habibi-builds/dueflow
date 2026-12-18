@@ -46,14 +46,16 @@ export default function DealsView({ today, sampleDay }: { today: string; sampleD
         <div className="hidden md:block lg:col-start-2 lg:row-start-1">
           <PastePanel />
         </div>
-        <div className="lg:col-start-2 lg:row-start-2">
+        {/* Right column on desktop: the two cards stack, whatever the deal list's height.
+            On smaller screens the wrapper drops out and "Due this week" goes last. */}
+        <div className="contents lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-5">
           <AttentionList items={getAttentionItems(deals, today)} />
+          <div className="order-last lg:order-none">
+            <DueThisWeek items={getDueThisWeek(deals, today)} />
+          </div>
         </div>
-        <div className="lg:col-start-1 lg:row-span-2 lg:row-start-2">
+        <div className="lg:col-start-1 lg:row-start-2">
           <DealList deals={boardDeals} today={today} justAddedId={justAddedId} />
-        </div>
-        <div className="lg:col-start-2 lg:row-start-3">
-          <DueThisWeek items={getDueThisWeek(deals, today)} />
         </div>
       </div>
     </MotionConfig>
