@@ -13,6 +13,7 @@ import { buildInvoice, invoiceMoney } from "@/lib/invoice";
 import { reminderStage, STAGE_LABEL } from "@/lib/reminders";
 import { DRAFT_TONES, TONE_LABEL, type DraftTone } from "@/lib/draft-types";
 import { CheckPaystack, PaystackConfirmed } from "@/components/paystack/CheckPaystack";
+import { apiErrorText, NETWORK_MESSAGE } from "@/lib/api-error";
 
 const button = "inline-flex h-11 items-center rounded-xl border border-card-border bg-card px-4 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app disabled:opacity-50 focus-visible:outline-primary";
 
@@ -29,6 +30,7 @@ export default function PaymentRow({ deal, today, onPaid, onConfirmed, justPaid 
   const [visible, setVisible] = useState(0);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [draftError, setDraftError] = useState("");
   const request = useRef<AbortController | null>(null);
   const reduced = useReducedMotion();
   useEffect(() => () => request.current?.abort(), []);
@@ -45,14 +47,15 @@ export default function PaymentRow({ deal, today, onPaid, onConfirmed, justPaid 
   async function draft() {
     request.current?.abort();
     const controller = new AbortController(); request.current = controller;
-    setBusy(true); setFeedback(""); setMessage(""); setVisible(0);
+    setBusy(true); setFeedback(""); setDraftError(""); setMessage(""); setVisible(0);
     try {
       const response = await fetch("/api/reminder", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
         body: JSON.stringify({ stage, tone, invoice: { number: invoice.number, brand: deal.brand, balance: invoice.balance, dueOn: invoice.dueOn } }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not draft a reminder.");
-      if (!controller.signal.aborted) { setPractice(data.practice === true); setMessage(data.message); }
-    } catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setFeedback(error instanceof Error ? error.message : "Could not draft a reminder."); }
+      const data = await response.json().catch(() => null);
+      if (controller.signal.aborted) return;
+      if (!response.ok || typeof data?.message !== "string") { setDraftError(apiErrorText(data, "Couldn't write a reminder right now. Try again.")); return; }
+      setPractice(data.practice === true); setMessage(data.message);
+    } catch (error) { if (!(error instanceof Error && error.name === "AbortError")) setDraftError(NETWORK_MESSAGE); }
     finally { if (request.current === controller) setBusy(false); }
   }
   async function copy() {
@@ -66,13 +69,14 @@ export default function PaymentRow({ deal, today, onPaid, onConfirmed, justPaid 
   return <motion.article initial={false} animate={{ boxShadow: justPaid && !reduced ? ["0 0 0 0 #16A34A", "0 0 0 2px #16A34A", "0 0 0 0 #16A34A"] : "none" }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="rounded-tile border border-hairline bg-card p-5 shadow-card">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0"><h2 className="break-words text-[15px] font-semibold text-ink">{deal.brand}</h2><Link href={`/deals/${encodeURIComponent(deal.id)}/invoice`} className="mt-0.5 inline-flex items-center gap-1 break-all text-[13px] text-ink-secondary hover:text-ink">{invoice.number}</Link>{stage === "paid" ? <><p className="num mt-2 text-[30px] font-semibold text-primary">{formatNaira(paidAmount)}</p><p className="mt-1 text-sm text-ink-secondary">{paidOn ? `Paid on ${formatDay(paidOn)}` : "Paid"}</p><PaystackConfirmed deal={deal} className="mt-1" /></> : <><p className="num mt-2 text-[30px] font-semibold text-ink">{invoiceMoney(invoice.balance)}</p><p className="mt-1 text-sm text-ink-secondary">Due {formatDay(invoice.dueOn)}</p></>}</div>
-      <StatusPill tone={stageTone}>{stage ? STAGE_LABEL[stage] : "No reminder scheduled"}</StatusPill>
+      <StatusPill tone={stageTone}>{stage ? STAGE_LABEL[stage] : "Not due yet"}</StatusPill>
     </div>
     {stage !== "paid" && <div className="mt-5 flex flex-wrap items-end gap-2">
       <label className="text-sm text-ink-secondary">Tone<select aria-label={`Reminder tone for ${deal.brand}`} value={tone} disabled={busy} onChange={event => { setTone(event.target.value as DraftTone); setMessage(""); setFeedback(""); }} className="mt-1 block h-11 rounded-xl border border-card-border bg-card px-3 text-[14px] text-ink">{DRAFT_TONES.map(t => <option key={t} value={t}>{TONE_LABEL[t]}</option>)}</select></label>
-      <button className={button} disabled={!stage || busy || invoice.balance === null || invoice.balance <= 0} onClick={draft}>{busy ? <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 animate-spin rounded-full border-2 border-card-border border-t-primary" />Writing reminder...</span> : "Draft reminder"}</button>
+      {stage && <button className={button} disabled={busy || invoice.balance === null || invoice.balance <= 0} onClick={draft}>{busy ? <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 animate-spin rounded-full border-2 border-card-border border-t-primary" />Writing reminder…</span> : "Draft reminder"}</button>}
       <button className="h-11 rounded-xl bg-primary px-4 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover disabled:opacity-50" disabled={deal.fee === null || busy} onClick={() => onPaid(deal)}>Mark as paid</button>
     </div>}
+    {draftError && <div className="mt-3 flex flex-wrap items-center gap-3" role="alert"><p className="text-[14px] font-medium text-late">{draftError}</p><button className="text-[14px] font-semibold text-primary hover:underline" onClick={draft}>Try again</button></div>}
     {stage !== "paid" && <CheckPaystack deal={deal} today={today} onPaid={onConfirmed} className="mt-3" />}
     {message && <div className="mt-5 rounded-card border border-hairline bg-app p-4"><DraftLabel practice={practice} className="mb-2" />{!reduced && visible < message.length && <p className="mb-2 text-xs text-ink-secondary">Tap the text to show it all.</p>}<p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed" onClick={() => setVisible(message.length)}>{reduced ? message : message.slice(0, visible)}</p>{!reduced && visible < message.length && <button className="mt-2 text-sm text-primary underline" onClick={() => setVisible(message.length)}>Show full reminder</button>}<div className="mt-4 flex flex-wrap gap-2"><button className={button} onClick={copy}>Copy</button><a className={button} href={whatsapp} target="_blank" rel="noopener noreferrer">{phone ? "Open in WhatsApp" : "Open WhatsApp (choose chat)"}</a></div></div>}
     <p role="status" className="mt-2 text-sm text-ink-secondary">{feedback}</p>

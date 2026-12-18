@@ -1,5 +1,6 @@
 "use client";
 
+import { apiErrorText } from "@/lib/api-error";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Risk } from "@/lib/analysis-types";
@@ -63,7 +64,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
         const data = (await res.json().catch(() => null)) as (DraftResult & { error?: string; practice?: boolean }) | null;
         if (controller !== abortRef.current) return; // A newer request replaced this one.
         if (!res.ok || !data?.message) {
-          setStatus({ kind: "error", message: data?.error ?? "Couldn't write a reply right now. Try again." });
+          setStatus({ kind: "error", message: apiErrorText(data, "Couldn't write a reply right now. Try again.") });
           return;
         }
         const result = { message: data.message, addresses: data.addresses ?? [], practice: data.practice === true };

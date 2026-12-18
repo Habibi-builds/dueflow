@@ -38,7 +38,12 @@ async function call<T>(key: string, path: string, init: RequestInit = {}): Promi
   }
   const body = (await res.json().catch(() => null)) as { status?: boolean; message?: string; data?: T } | null;
   if (!res.ok || !body?.status || body.data === undefined) {
-    throw new PaystackError(body?.message ? `Paystack said: ${body.message}` : `Paystack error (${res.status}).`);
+    // Paystack's own wording goes to the server log; the page gets a plain line.
+    console.error(`[paystack] ${path.split("/").slice(0, 3).join("/")} failed: ${res.status} ${body?.message ?? ""}`);
+    if (res.status === 404 || /not found/i.test(body?.message ?? "")) throw new PaystackError("Paystack has no payment with this reference.");
+    if (res.status === 401) throw new PaystackError("Paystack didn't accept the key. Check PAYSTACK_SECRET_KEY.");
+    if (res.status >= 500) throw new PaystackError("Paystack is busy right now. Try again in a minute.");
+    throw new PaystackError("Paystack couldn't do that. Try again.");
   }
   return body.data;
 }

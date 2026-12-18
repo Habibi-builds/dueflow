@@ -196,6 +196,7 @@ const fixtures: { text: string; result: (today: string) => DealAnalysis }[] = [
     text: SAMPLE_BRIEF,
     result: () => ({
       ...base,
+      brand: "Zest Juice",
       channel_guess: "whatsapp",
       language: "pidgin",
       deliverables: [
@@ -223,8 +224,8 @@ const fixtures: { text: string; result: (today: string) => DealAnalysis }[] = [
           suggestion: "Ask them to confirm the exact posting date.",
         },
       ],
-      missing: ["Brand name", "Usage rights", "Revisions limit"],
-      summary: "An unnamed brand wants 3 reels and 5 stories for ₦150,000, with ₦50,000 upfront.",
+      missing: ["Usage rights", "Revisions limit"],
+      summary: "Zest Juice wants 3 reels and 5 stories for ₦150,000, with ₦50,000 upfront.",
     }),
   },
 ];

@@ -1,6 +1,6 @@
 import PayReturn from "@/components/paystack/PayReturn";
 
-export const metadata = { title: "Payment check · dueflow" };
+export const metadata = { title: "Payment check" };
 
 /** Paystack sends the payer back here with ?reference= (and ?trxref=). */
 export default function PayReturnPage({ searchParams }: { searchParams: { reference?: string; trxref?: string } }) {

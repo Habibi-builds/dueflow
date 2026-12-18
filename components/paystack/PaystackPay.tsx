@@ -1,5 +1,6 @@
 "use client";
 
+import { shownMessage } from "@/lib/api-error";
 import { CircleCheck, Copy, CreditCard } from "lucide-react";
 import { useState } from "react";
 import { buildInvoice } from "@/lib/invoice";
@@ -40,7 +41,7 @@ export default function PaystackPay({ deal, today, onChange }: { deal: Deal; tod
       if (kind === "pay" && updated.paystack) window.location.assign(updated.paystack.url);
       else setNote("Payment link ready. Copy it and send it to the brand.");
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Couldn't create the Paystack link.");
+      setNote(shownMessage(err, "Couldn't create the Paystack link. Try again."));
     } finally {
       if (kind === "link") setBusy(null);
       else setTimeout(() => setBusy(null), 4000);

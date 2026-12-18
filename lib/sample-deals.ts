@@ -61,7 +61,7 @@ export type PaystackInfo = {
 };
 
 export const SAMPLE_BRIEF =
-  "Boss how far, we need 3 reels and 5 stories for our new product. Budget na 150k, we go pay 50k first, balance after campaign. Abeg we need am before Friday.";
+  "Boss how far, na Zest Juice here. We need 3 reels and 5 stories for our new zobo drink. Budget na 150k, we go pay 50k first, balance after campaign. Abeg we need am before Friday.";
 
 const BLOOM_RISKS: Risk[] = [
   {

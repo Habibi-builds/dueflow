@@ -388,3 +388,37 @@
 - Paystack rejected `.example` emails ("must be a valid email"). Fixed with `.example.com`.
 - My console check blocked every `/api` call, including the new status check, and reported that as errors. It now lets that one GET through.
 - On a phone, the invoice number on `/pay/return` broke across lines. It now stays on one line.
+
+## 2026-12-18 · 17 · Final audit before submission
+
+**Prompt:** Walk the judge path on the live site at desktop and 390px and fix anything broken, confusing or ugly. Link preview and favicon. Spinner, plain error and Try again on every AI button. README tour with Paystack and a fresh screenshot. Confirm the cleanup. Run all mock suites.
+
+**Judge path:** home, Try a sample, Analyze, Negotiate (Pidgin), Save, deal page, Accept, tick the timeline, Ready to invoice, invoice, Paystack link, Payments, Check Paystack, Settings, Reset demo data. Walked at desktop and 390px with a script that screenshots every step (mock AI). It ran to the end both times. Changes:
+- The sample message named no brand, so the saved deal said "Unnamed brand" on every screen. It now says "na Zest Juice here". Its 2 risky lines are word for word the same, so highlights and checks still hold. The mock fixture matches.
+- Saved deals had 20-digit invoice numbers (`INV-15279143910143537316`). They're now 6 digits (`INV-274035`), still stable per deal. Sample numbers are unchanged.
+- The invoice page's buttons (Download PDF, Copy invoice text, Back to deal) now match the app style: 44px, rounded, palette colours. The printed invoice is unchanged.
+- On Payments, an invoice not yet due said "No reminder scheduled" next to a greyed-out Draft reminder. It now says "Not due yet" and the button appears once a reminder makes sense.
+- "Click to show it all" became "Tap to show it all" (it's mostly phones).
+
+**Link preview:**
+- Title is "Dueflow · AI business manager for creators", with a page template of "%s · Dueflow". Plain description.
+- Open Graph and Twitter card point to `/og.png`, a 1200×630 crop of the fresh `docs/home.png`. `metadataBase` makes the URLs absolute (override with `NEXT_PUBLIC_SITE_URL`).
+- Favicon is a green "d" on white: `app/icon.svg`, `app/favicon.ico` (16/32/48) and `app/apple-icon.png` (180). This also fixed the console 404 for `/favicon.ico`.
+
+**Errors:**
+- New `lib/api-error.ts`: the page only shows a short text `error` from our own routes. An HTML error page, a platform error object (`{ error: { code } }`, which would have crashed React), "Failed to fetch" or a JSON parse error all become a plain line.
+- Payments' bank-alert Match and Draft reminder showed raw `error.message`. Both now have a spinner, a plain message and Try again.
+- Paystack client errors are plain too. The server no longer forwards Paystack's own wording ("Paystack said: …"); it logs it and returns a plain line.
+- New browser test `errors.mjs`: 8 buttons (Analyze, Negotiate, Accept/plan, Draft reminder on the deal and on Payments, Match, Paystack link, Paystack return), each failed 3 ways (HTML 500, error object 504, dropped connection). 24/24: spinner while loading, plain message, Try again, no raw text, no page errors.
+
+**Cleanup:**
+- Only `main` exists, locally and on GitHub. No extra worktree is registered.
+- `.env.local` is ignored. Only `.env.example` was ever committed, and it never held a value.
+- A scan of all 19 commits found no Paystack, OpenRouter, Anthropic, Google or Supabase key.
+- Not done: deleting the leftover `C:\dueflow-invoice` folder. Codex's old dev server (port 3200) still holds it, and the delete was blocked by a safety check, so it's left for you.
+
+**Checks:**
+- Browser suites: redesign 34, deal page 30, payment flow 30, pages 27, Paystack 28, errors 24, all passing. Judge path clean at both sizes, 0 console errors.
+- Mock tests: analyze 6/6, draft 10/10, plan 5/5, payments 26/26, reminders, invoice, Paystack 25/25.
+
+**Bugs:** my first cleanup script removed the worktree from git but didn't stop the server holding the folder; see Cleanup above.

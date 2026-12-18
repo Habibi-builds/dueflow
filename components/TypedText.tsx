@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 type Props = { text: string; charsPerSecond?: number; className?: string };
 
 /**
- * Types text out (default ~40 chars/sec). Click to show it all at once.
+ * Types text out (default ~40 chars/sec). Tap or click to show it all at once.
  * Shows the full text straight away when the user prefers reduced motion.
  * Screen readers get the full text, not the animation.
  */
@@ -44,7 +44,7 @@ export default function TypedText({ text, charsPerSecond = 40, className = "" }:
         {!done && <span className="ml-px inline-block h-[1em] w-[2px] translate-y-[2px] bg-ink-secondary" />}
       </p>
       <p className="sr-only">{text}</p>
-      {!done && <p className="mt-2 text-[12px] text-ink-secondary">Click to show it all</p>}
+      {!done && <p className="mt-2 text-[12px] text-ink-secondary">Tap to show it all</p>}
     </div>
   );
 }

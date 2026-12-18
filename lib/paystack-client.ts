@@ -6,6 +6,7 @@ import { buildInvoice } from "./invoice";
 import { markDealPaid } from "./payment-actions";
 import type { Deal, PaystackInfo } from "./sample-deals";
 import { loadUserDeals, upsertDeal } from "./store";
+import { apiErrorText, NETWORK_MESSAGE, ShownError } from "./api-error";
 
 let status: Promise<boolean> | null = null;
 
@@ -30,7 +31,16 @@ export type PaystackCheck = { paid: boolean; amount: number; paidAt: string | nu
 
 async function readError(res: Response, fallback: string): Promise<never> {
   const data = await res.json().catch(() => null);
-  throw new Error(data?.error || fallback);
+  throw new ShownError(apiErrorText(data, fallback));
+}
+
+/** fetch, but a dropped connection becomes a plain message. */
+async function request(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new ShownError(NETWORK_MESSAGE);
+  }
 }
 
 /**
@@ -42,23 +52,26 @@ export async function getPaystackLink(deal: Deal, today: string): Promise<Deal> 
   const balance = buildInvoice(latest, latest.invoicedOn).balance;
   if (latest.paystack && !latest.paystack.confirmedAt && latest.paystack.amount === balance) return latest;
 
-  const res = await fetch("/api/paystack/init", {
+  const res = await request("/api/paystack/init", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ dealId: latest.id, deal: latest }),
   });
-  if (!res.ok) await readError(res, "Couldn't create the Paystack link.");
-  const data = await res.json();
+  if (!res.ok) await readError(res, "Couldn't create the Paystack link. Try again.");
+  const data = await res.json().catch(() => null);
+  if (!data?.authorizationUrl || !data?.reference) throw new ShownError("Couldn't create the Paystack link. Try again.");
   const paystack: PaystackInfo = { reference: data.reference, url: data.authorizationUrl, amount: data.amount, createdOn: today };
   const updated = { ...latest, paystack };
-  if (!upsertDeal(updated)) throw new Error("Your browser blocked saving the payment link. Turn off private mode and try again.");
+  if (!upsertDeal(updated)) throw new ShownError("Your browser blocked saving the payment link. Turn off private mode and try again.");
   return updated;
 }
 
 export async function verifyPaystack(reference: string): Promise<PaystackCheck> {
-  const res = await fetch(`/api/paystack/verify?reference=${encodeURIComponent(reference)}`, { cache: "no-store" });
-  if (!res.ok) await readError(res, "Couldn't check with Paystack.");
-  return res.json();
+  const res = await request(`/api/paystack/verify?reference=${encodeURIComponent(reference)}`, { cache: "no-store" });
+  if (!res.ok) await readError(res, "Couldn't check with Paystack. Try again.");
+  const data = await res.json().catch(() => null);
+  if (!data || typeof data.paid !== "boolean") throw new ShownError("Couldn't check with Paystack. Try again.");
+  return data;
 }
 
 /** "2026-12-18" in Lagos for Paystack's paid_at timestamp. */
@@ -72,7 +85,7 @@ export function lagosDay(iso: string): string {
  * Returns the check and, when it was marked paid, the updated deal.
  */
 export async function confirmPaystack(deal: Deal, today: string, reference = deal.paystack?.reference): Promise<{ check: PaystackCheck; updated: Deal | null; note: string }> {
-  if (!reference) throw new Error("No Paystack payment link on this invoice yet.");
+  if (!reference) throw new ShownError("No Paystack payment link on this invoice yet.");
   const check = await verifyPaystack(reference);
   if (!check.paid) return { check, updated: null, note: check.reason };
 

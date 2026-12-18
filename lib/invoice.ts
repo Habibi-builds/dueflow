@@ -13,7 +13,8 @@ export function invoiceNumber(id: string): string {
   if (index >= 0) return `INV-${String(index + 1).padStart(4, "0")}`;
   let hash = BigInt("14695981039346656037");
   for (const char of id) hash = BigInt.asUintN(64, (hash ^ BigInt(char.codePointAt(0)!)) * BigInt("1099511628211"));
-  return `INV-${hash.toString().padStart(4, "0")}`;
+  // 6 digits: short enough to read out or type into a bank transfer narration.
+  return `INV-${(hash % BigInt(900000)) + BigInt(100000)}`;
 }
 /** issuedOn: when the invoice went out. today: for the Overdue status (defaults to issuedOn). */
 export function buildInvoice(deal: Deal, issuedOn = todayInLagos(), today = issuedOn) {

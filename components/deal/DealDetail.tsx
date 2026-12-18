@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatWhatsApp } from "@/lib/contact";
+import { apiErrorText } from "@/lib/api-error";
 import { formatDay } from "@/lib/dates";
 import { amountPaid, daysLate, dealDeadline, dealRisks, STATUS_LABEL } from "@/lib/deals";
 import { TONE_LABEL, type DraftRequest, type SavedDraft } from "@/lib/draft-types";
@@ -109,7 +110,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !Array.isArray(data?.steps)) {
-        setPlanError(data?.error ?? "Couldn't make the timeline. Try again.");
+        setPlanError(apiErrorText(data, "Couldn't make the timeline. Try again."));
         return null;
       }
       return data.steps as PlanStep[];

@@ -1,5 +1,6 @@
 "use client";
 
+import { shownMessage } from "@/lib/api-error";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -56,7 +57,7 @@ export default function PayReturn({ reference }: { reference: string }) {
         setState({ kind: "not_paid", deal, reason: note });
       }
     } catch (err) {
-      setState({ kind: "error", deal, message: err instanceof Error ? err.message : "Couldn't check with Paystack." });
+      setState({ kind: "error", deal, message: shownMessage(err, "Couldn't check with Paystack. Try again.") });
     }
   }, [reference]);
 

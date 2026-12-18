@@ -1,5 +1,6 @@
 "use client";
 
+import { shownMessage } from "@/lib/api-error";
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { confirmedLine, confirmPaystack, usePaystackEnabled } from "@/lib/paystack-client";
@@ -24,7 +25,7 @@ export function CheckPaystack({ deal, today, onPaid, className = "" }: { deal: D
       if (updated) onPaid(updated);
       else setNote(note);
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Couldn't check with Paystack.");
+      setNote(shownMessage(err, "Couldn't check with Paystack. Try again."));
     } finally {
       setBusy(false);
     }

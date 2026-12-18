@@ -1,5 +1,6 @@
 "use client";
 
+import { apiErrorText } from "@/lib/api-error";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { DRAFT_TONES, TONE_LABEL, type DraftTone } from "@/lib/draft-types";
@@ -46,7 +47,7 @@ export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
       const data = await res.json().catch(() => null);
       if (controller.signal.aborted) return;
       if (!res.ok || typeof data?.message !== "string") {
-        setStatus({ kind: "error", message: data?.error ?? "Couldn't write a reminder right now. Try again." });
+        setStatus({ kind: "error", message: apiErrorText(data, "Couldn't write a reminder right now. Try again.") });
         return;
       }
       setStatus({ kind: "done", message: data.message, practice: data.practice === true });

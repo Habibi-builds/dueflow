@@ -11,7 +11,7 @@ import { buildInvoice, invoiceMoney, invoiceText } from "@/lib/invoice";
 import PaystackPay from "@/components/paystack/PaystackPay";
 
 const label = "text-[13px] font-semibold uppercase tracking-[.6px] text-[#6b7280]";
-const button = "rounded-lg border border-[#e5e7eb] bg-white px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#16a34a]";
+const button = "inline-flex h-11 items-center justify-center rounded-xl border border-card-border bg-card px-4 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 const date = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
 
 export default function InvoicePage({ params }: { params: { id: string } }) {
@@ -31,14 +31,14 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
     try { await navigator.clipboard.writeText(invoiceText(invoice)); setFeedback("Invoice text copied."); }
     catch { setFeedback("Copy did not work. Please try again or download the invoice."); }
   }
-  return <div className="invoice-page min-h-screen bg-[#f4f5f7] px-4 py-6 md:px-8">
+  return <div className="invoice-page min-h-screen bg-app px-4 py-6 md:px-8">
     <div className="invoice-controls mx-auto mb-5 max-w-[794px]">
       <div className="flex flex-wrap items-center gap-2">
-        <button className="rounded-lg bg-[#16a34a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#15803d]" onClick={() => window.print()}>Download PDF</button>
+        <button className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover" onClick={() => window.print()}>Download PDF</button>
         <button className={button} onClick={copy}>Copy invoice text</button>
         <Link className={button} href={`/deals/${encodeURIComponent(deal.id)}`}>Back to deal</Link>
       </div>
-      <p className="mt-2 text-sm text-[#6b7280]">Choose Save as PDF in the print window.</p>
+      <p className="mt-2 text-[13px] text-ink-secondary">Choose Save as PDF in the print window.</p>
       <p role="status" className="text-sm text-[#6b7280]">{feedback}</p>
       <PaystackPay deal={deal} today={today} onChange={setDeal} />
     </div>

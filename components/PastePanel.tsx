@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DealAnalysis } from "@/lib/analysis-types";
 import { SAMPLE_BRIEF } from "@/lib/sample-deals";
+import { apiErrorText } from "@/lib/api-error";
 import { setPendingReview } from "@/lib/store";
 import Spinner from "./Spinner";
 
@@ -45,7 +46,7 @@ export default function PastePanel({ bare = false, idPrefix }: { bare?: boolean;
       const data = (await res.json().catch(() => null)) as (DealAnalysis & { error?: string }) | null;
 
       if (!res.ok || !data) {
-        setState({ kind: "error", message: data?.error ?? "Couldn't read the message right now. Try again." });
+        setState({ kind: "error", message: apiErrorText(data, "Couldn't read the message right now. Try again.") });
         return;
       }
       if (!setPendingReview({ message, analysis: data })) {
