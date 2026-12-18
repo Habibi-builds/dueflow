@@ -147,7 +147,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
         <>
           <motion.div
             key="overlay"
-            className="fixed inset-0 z-40 bg-sidebar/40"
+            className="fixed inset-0 z-40 bg-[#111111]/30"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -179,14 +179,14 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                 ref={closeRef}
                 type="button"
                 onClick={onClose}
-                className="rounded-lg px-2 py-1 text-[14px] font-medium text-ink-secondary transition-colors duration-200 hover:bg-app hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="rounded-xl px-2 py-1 text-[14px] font-medium text-ink-secondary transition-colors duration-200 hover:bg-app hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Close
               </button>
             </header>
 
             <div className="flex-1 overflow-y-auto px-5 py-5">
-              <div role="radiogroup" aria-label="Tone" className="grid grid-cols-4 gap-1 rounded-lg bg-app p-1">
+              <div role="radiogroup" aria-label="Tone" className="grid grid-cols-4 gap-1 rounded-xl bg-app p-1">
                 {DRAFT_TONES.map((t) => (
                   <button
                     key={t}
@@ -204,18 +204,18 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                 ))}
               </div>
 
-              <div className="mt-4 min-h-[180px] rounded-card border border-card-border bg-card p-4 text-[15px] leading-relaxed text-ink" aria-live="polite">
+              <div className="mt-4 min-h-[180px] rounded-card border border-hairline bg-card p-4 text-[15px] leading-relaxed text-ink" aria-live="polite">
                 {status.kind === "loading" || status.kind === "idle" ? (
                   <p className="flex items-center gap-2 text-[14px] text-ink-secondary">
                     <Spinner /> Writing your reply…
                   </p>
                 ) : status.kind === "error" ? (
-                  <div role="alert" className="rounded-lg bg-[#fee2e2] px-3 py-2.5">
-                    <p className="text-[14px] font-medium text-[#b91c1c]">{status.message}</p>
+                  <div role="alert" className="rounded-xl bg-late-soft px-3 py-2.5">
+                    <p className="text-[14px] font-medium text-late">{status.message}</p>
                     <button
                       type="button"
                       onClick={() => generate(kind, tone)}
-                      className="mt-2 rounded-lg border border-[#b91c1c] px-3 py-1 text-[13px] font-semibold text-[#b91c1c] transition-colors duration-200 hover:bg-white"
+                      className="mt-2 rounded-xl border border-late px-3 py-1 text-[13px] font-semibold text-late transition-colors duration-200 hover:bg-card"
                     >
                       Try again
                     </button>
@@ -239,7 +239,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                         <li key={title} className="flex items-center gap-2 text-[14px] text-ink">
                           <span
                             aria-hidden="true"
-                            className={`h-2 w-2 shrink-0 rounded-full ${riskFor(title)?.severity === "high" ? "bg-[#b91c1c]" : "bg-[#92400e]"}`}
+                            className={`h-2 w-2 shrink-0 rounded-full ${riskFor(title)?.severity === "high" ? "bg-[#B91C1C]" : "bg-[#B45309]"}`}
                           />
                           {title}
                         </li>
@@ -256,7 +256,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                   type="button"
                   onClick={copy}
                   disabled={!result}
-                  className="rounded-lg border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {copied ? "Copied" : "Copy"}
                 </button>
@@ -265,7 +265,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-disabled={!result}
-                  className={`rounded-lg bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                  className={`rounded-xl bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                     result ? "" : "pointer-events-none opacity-50"
                   }`}
                 >
@@ -275,7 +275,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                   <a
                     href={mailHref}
                     aria-disabled={!result}
-                    className={`rounded-lg border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    className={`rounded-xl border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       result ? "" : "pointer-events-none opacity-50"
                     }`}
                   >
@@ -286,7 +286,7 @@ export default function NegotiatePanel({ open, onClose, brand, base, defaultTone
                   type="button"
                   onClick={() => generate(kind, tone)}
                   disabled={loading}
-                  className="rounded-lg px-4 py-2 text-[14px] font-semibold text-ink-secondary transition-colors duration-200 hover:bg-app hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl px-4 py-2 text-[14px] font-semibold text-ink-secondary transition-colors duration-200 hover:bg-app hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Try again
                 </button>

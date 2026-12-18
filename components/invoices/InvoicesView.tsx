@@ -35,20 +35,20 @@ export default function InvoicesView({ today, sampleDay }: { today: string; samp
       <StatTiles stats={invoiceTotals(rows)} />
 
       {rows.length === 0 ? (
-        <div className="mt-6 rounded-tile border border-card-border bg-card p-6 shadow-card">
+        <div className="mt-6 rounded-tile border border-hairline bg-card p-6 shadow-card">
           <p className="text-[15px] font-semibold text-ink">No invoices yet.</p>
           <p className="mt-1 text-[14px] text-ink-secondary">
             Finish a deal&apos;s timeline and tap Ready to invoice. It shows up here.
           </p>
           <Link
             href="/"
-            className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
+            className="mt-4 inline-block rounded-xl bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
           >
             Go to Deals
           </Link>
         </div>
       ) : (
-        <section aria-label="Invoices" className="mt-6 overflow-hidden rounded-tile border border-card-border bg-card shadow-card">
+        <section aria-label="Invoices" className="mt-6 overflow-hidden rounded-tile border border-hairline bg-card shadow-card">
           {/* Column labels, desktop only. Rows stack on mobile. */}
           <div className="hidden grid-cols-[110px_minmax(0,1fr)_130px_100px_100px_120px] gap-4 border-b border-card-border px-5 py-3 text-[13px] font-semibold uppercase tracking-[.6px] text-ink-secondary md:grid">
             <span>Invoice</span>
@@ -62,7 +62,7 @@ export default function InvoicesView({ today, sampleDay }: { today: string; samp
             initial="hidden"
             animate="show"
             variants={{ show: { transition: { staggerChildren: 0.05 } } }}
-            className="divide-y divide-card-border"
+            className="divide-y divide-hairline"
           >
             {rows.map((r) => {
               const p = pill(r);
@@ -82,8 +82,8 @@ export default function InvoicesView({ today, sampleDay }: { today: string; samp
                     </span>
                     <span className="order-3 text-[13px] text-ink-secondary md:order-1 md:text-[14px] md:font-medium md:text-ink">{r.number}</span>
                     <span
-                      className={`order-4 justify-self-end text-[15px] font-bold tabular-nums md:order-3 ${
-                        r.status === "late" ? "text-[#b91c1c]" : r.status === "paid" ? "text-primary" : "text-ink"
+                      className={`order-4 justify-self-end text-[15px] font-semibold tabular-nums md:order-3 ${
+                        r.status === "late" ? "text-late" : r.status === "paid" ? "text-primary" : "text-ink"
                       }`}
                     >
                       {money(r.amount)}

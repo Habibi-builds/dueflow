@@ -8,7 +8,7 @@ Hackathon build (Kwara AI Summit 2.0, Create track). Sample/fictional data only.
 - Next.js 14 App Router, TypeScript, Tailwind
 - Supabase (Postgres) for data. No auth for the hackathon: single demo user.
 - AI calls only from server route handlers in `app/api/*`. Never expose AI keys (OPENROUTER_API_KEY, GEMINI_API_KEY) to the client.
-- Framer Motion for animation. No other UI libraries unless I approve.
+- Framer Motion for animation, lucide-react for icons. No other UI libraries unless I approve.
 
 ## Hackathon rules
 - Build happens during the hackathon. Sample data only, no personal data.
@@ -28,56 +28,60 @@ Hackathon build (Kwara AI Summit 2.0, Create track). Sample/fictional data only.
 
 ## Design: this matters, follow it exactly
 
-The look is calm, sharp and product-grade. Think a real fintech dashboard, not an AI demo.
+Clean fintech app, mobile first, like a modern iPhone banking app. Calm, white, lots of whitespace. Big confident numbers, everything else small and quiet. A real product, not an AI demo.
 
 ### Logo / wordmark
 - Lowercase `dueflow`, Inter 700, letter-spacing -0.5px.
-- `due` in the text color (white on dark, #0f172a on light), `flow` in #22c55e.
+- `due` in #111111, `flow` in #16A34A.
 - Text only. No icon, no sparkles.
 
-### Colors (use these, no others)
-- Sidebar / dark surfaces: #0f172a, active nav item #1e293b, muted sidebar text #cbd5e1, faint #64748b
-- App background: #f4f5f7
-- Cards: #ffffff, border #e5e7eb, radius 12px (tiles and panels 14-16px)
-- Text: #111827 primary, #6b7280 secondary
-- Primary action / money in: #16a34a (hover #15803d); bright accent #22c55e for the logo only
-- Status pills (bg / text):
-  - Active: #eff6ff / #1d4ed8
-  - Invoiced / waiting: #fef3c7 / #92400e
-  - Paid: #dcfce7 / #166534
-  - Overdue / high risk: #fee2e2 / #b91c1c
-  - Needs clarifying / medium risk: #fef3c7 / #92400e
+### Colors (use these, no others; Tailwind tokens in brackets)
+- Page #F7F7F8 [app], surfaces #FFFFFF [card], hairlines #F1F1F1 [hairline] / #E5E7EB [card-border], quiet fill #F3F4F6 [quiet]
+- Text #111111 [ink], secondary #6B7280 [ink-secondary], muted #9CA3AF [ink-muted]
+- One accent: green #16A34A [primary] (hover #15803D, soft tint #F0FDF4) for paid, primary buttons and the chart
+- Late / overdue / high risk: #B91C1C [late] on #FEF2F2 [late-soft]
+- To clarify / medium risk: #B45309 [clarify] on #FFFBEB [clarify-soft]
+- Cards radius 16px [rounded-card], hero/panels 20px [rounded-tile]. Shadow at most 0 1px 2px rgba(17,17,17,.03); floating panels/sheets may use the panel/sheet shadows in tailwind.config.ts.
+
+### Status
+- Never heavy filled pills. Status is a soft-tinted circle icon + colored status text (`StatusPill` small, `StatusIcon` 40px in list rows, both in components/StatusPill.tsx).
+- Tones: paid green (CircleCheck), overdue red (CircleAlert), clarify amber (CircleHelp), active ink on grey (Clock), waiting/invoiced grey (Hourglass), new/neutral grey.
+
+### Icons
+- lucide-react outline icons everywhere (nav, rows, buttons, chips). No emoji as icons, no sparkles/magic wands.
 
 ### Type
-- Inter everywhere (next/font). Page titles 28px/700, section labels 13px/600 uppercase with letter-spacing .6px in #6b7280, body 14-15px, big numbers 24px/700.
-- Money always formatted: ₦120,000 (naira sign, commas, no decimals).
+- Inter everywhere (next/font). Hero numbers 34-40px, weight 600, -1px tracking (`num` class: tabular figures). Page titles 28px/600. Section headings 15px/600 sentence case. Body 14-15px, meta 12-13px in secondary/muted.
+- Money always formatted: ₦120,000 (naira sign, commas, no decimals). Any amount on screen goes through `useUI().money()` / `mask()` so the eye toggle can hide it.
 
 ### Layout
-- Fixed dark sidebar (200px) with the wordmark and nav: Deals, Invoices, Payments, Settings.
-- Main area: page title left, "Today" date chip + green primary button right.
-- Stat tiles row (Owed to you / Overdue / Paid this month), then content.
-- Deals board: columns New offer, Active, Invoiced, Paid. White cards, brand name bold, one line of deliverables, money line, status pill top right.
-- Side panels slide in from the right for detail views (invoice, AI agent activity).
-- Mobile: sidebar collapses to a top bar, board becomes a stacked list.
+- Desktop (768px+): fixed white sidebar 220px with hairline right border, wordmark, green "New deal" button, light nav (Deals, Invoices, Payments, Settings) with icons; active item on #F7F7F8 with green icon.
+- Mobile (under 768px): sticky compact header (wordmark, search, bell). Bottom tab bar: Deals, Invoices, raised round green "+", Payments, Settings. Safe-area padding, 44px minimum touch targets. "+" opens a bottom sheet with the paste box.
+- Page header: title left, "Today" date chip right (amber when a pretend date is set).
+- Home: hero card ("Owed to you" + eye toggle, big number, green "↗ ₦X paid this month", money flow chart in plain SVG with 1W/1M/3M/1Y/All pills), then "Needs attention" (1-2 compact rows), then deals as list rows (tinted icon, brand, colored status line, amount right, chevron) with filter pills. On 1024px+ a List / Board toggle keeps the column board.
+- Other pages use the same white card + list row language. Invoice print layout is separate; app chrome is hidden in print.
+- No chart libraries: charts are plain SVG + Framer Motion.
 
 ### Motion
 Subtle and purposeful. Every animation explains a state change.
 - Ease: [0.22, 1, 0.36, 1]. Durations 180-400ms. No bounce, no spring wobble.
-- Modals: fade + 8px rise + scale from .97.
+- Rows and cards: fade + 8px rise, staggered 50ms.
+- Page content fades between routes (app/template.tsx).
+- Bottom sheet slides up on mobile; on desktop the same sheet is a centred dialog (fade + 8px rise + scale from .97).
+- Chart lines draw in with pathLength; switching range redraws.
+- Buttons press down 1px on :active.
 - AI results: extracted fields stagger in (60-80ms apart), slide 12px from the left.
 - AI-written text (replies, reminders) types out quickly, ~40 chars/sec, with skip on click.
-- Cards moving status: animate position between columns with Framer `layout` / `layoutId`.
-- Status change: brief green ring pulse on the card (paid), red border (overdue).
-- Number changes in stat tiles: count up/down over 400ms.
-- Side panels: slide in from the right, 300ms.
+- Cards moving status: Framer `layout` / `layoutId`. Paid: brief green ring pulse. Overdue: red border.
+- Big numbers count up/down over 400ms.
 - Loading: small spinner + honest text ("Reading the chat…"). No skeleton shimmer walls.
-- Respect prefers-reduced-motion.
+- Respect prefers-reduced-motion (MotionConfig reducedMotion="user").
 
 ### Banned (this is the "AI slop" look, never do these)
 - Gradients, purple/violet, glassmorphism, glows, neon
 - Sparkle/magic-wand icons, emoji as icons, "✨ AI-powered" badges
 - Generic landing-page hero sections, testimonials, pricing tables
-- Huge rounded "bubbly" cards, drop shadows heavier than 0 1px 2px rgba(0,0,0,.04) (panels may use 0 12px 40px rgba(0,0,0,.15))
+- Huge rounded "bubbly" cards, drop shadows heavier than 0 1px 2px rgba(0,0,0,.04) (panels and sheets may use the panel/sheet shadows in tailwind.config.ts)
 - Default unstyled shadcn look, Lorem ipsum, placeholder avatars
 - Em dashes in any UI copy
 - Copy like "Unlock", "Supercharge", "Seamless", "Revolutionize", "Effortlessly"

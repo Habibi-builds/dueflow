@@ -6,10 +6,10 @@ import { getAttentionItems, getDueThisWeek, getStats } from "@/lib/deals";
 import { getSampleDeals, type Deal, type DealStatus } from "@/lib/sample-deals";
 import { loadUserDeals, mergeDeals, takeJustAdded, takeMoved } from "@/lib/store";
 import AttentionList from "./AttentionList";
-import DealsBoard from "./DealsBoard";
 import DueThisWeek from "./DueThisWeek";
 import PastePanel from "./PastePanel";
-import StatTiles from "./StatTiles";
+import DealList from "./home/DealList";
+import Hero from "./home/Hero";
 
 /**
  * The Deals page body: sample deals merged with deals saved in this browser.
@@ -35,15 +35,27 @@ export default function DealsView({ today, sampleDay }: { today: string; sampleD
   const deals = useMemo(() => mergeDeals(sample, userDeals), [sample, userDeals]);
   const boardDeals = useMemo(() => deals.map((d) => (moved[d.id] ? { ...d, status: moved[d.id] } : d)), [deals, moved]);
 
+  const stats = getStats(deals, today);
+
   return (
     <MotionConfig reducedMotion="user">
-      <StatTiles stats={getStats(deals, today)} />
-      <PastePanel />
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <AttentionList items={getAttentionItems(deals, today)} />
-        <DueThisWeek items={getDueThisWeek(deals, today)} />
+      <div className="mt-5 grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <div className="lg:col-start-1 lg:row-start-1">
+          <Hero owed={stats[0]} paidThisMonth={stats[2]} deals={deals} today={today} />
+        </div>
+        <div className="hidden md:block lg:col-start-2 lg:row-start-1">
+          <PastePanel />
+        </div>
+        <div className="lg:col-start-2 lg:row-start-2">
+          <AttentionList items={getAttentionItems(deals, today)} />
+        </div>
+        <div className="lg:col-start-1 lg:row-span-2 lg:row-start-2">
+          <DealList deals={boardDeals} today={today} justAddedId={justAddedId} />
+        </div>
+        <div className="lg:col-start-2 lg:row-start-3">
+          <DueThisWeek items={getDueThisWeek(deals, today)} />
+        </div>
       </div>
-      <DealsBoard deals={boardDeals} today={today} justAddedId={justAddedId} />
     </MotionConfig>
   );
 }

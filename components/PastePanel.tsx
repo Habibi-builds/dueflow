@@ -15,7 +15,8 @@ const CLIENT_TIMEOUT_MS = 30_000;
 
 type State = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string };
 
-export default function PastePanel() {
+/** bare: no card around it (inside the New deal sheet). idPrefix keeps the field id unique. */
+export default function PastePanel({ bare = false, idPrefix }: { bare?: boolean; idPrefix?: string } = {}) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -65,13 +66,17 @@ export default function PastePanel() {
     }
   }
 
-  return (
-    <section className="mt-6 rounded-[16px] bg-sidebar p-5 md:p-6">
-      <label htmlFor="brand-message" className="block text-[18px] font-semibold text-white">
+  const fieldId = idPrefix ? `${idPrefix}-brand-message` : "brand-message";
+  const body = (
+    <>
+      <label htmlFor={fieldId} className="block text-[15px] font-semibold text-ink">
         Paste a brand&apos;s message
       </label>
+      <p className="mt-1 text-[13px] text-ink-secondary">
+        Dueflow reads it, flags what to clarify before you accept, and drafts your reply.
+      </p>
       <textarea
-        id="brand-message"
+        id={fieldId}
         ref={ref}
         rows={4}
         value={text}
@@ -81,54 +86,44 @@ export default function PastePanel() {
           if (state.kind === "error") setState({ kind: "idle" });
         }}
         placeholder={SAMPLE_BRIEF}
-        className="mt-3 w-full resize-y rounded-card border border-sidebar-active bg-sidebar-active px-4 py-3 text-[15px] leading-relaxed text-white placeholder:text-sidebar-faint focus:outline-none focus:ring-2 focus:ring-primary read-only:opacity-70 max-md:min-h-[156px]"
+        className="mt-3 min-h-[132px] w-full resize-y rounded-xl border border-card-border bg-app px-4 py-3 text-[16px] leading-relaxed text-ink outline-none transition-colors duration-200 placeholder:text-ink-muted focus:border-primary focus:bg-card read-only:opacity-70 md:text-[15px]"
       />
-      <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <ul className="flex flex-wrap gap-2" aria-label="Works with">
-            {CHIPS.map((c) => (
-              <li
-                key={c}
-                className="rounded-full border border-sidebar-active px-2.5 py-0.5 text-[12px] font-medium text-sidebar-muted"
-              >
-                {c}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-[14px] text-sidebar-muted">
-            Dueflow reads it, flags what to clarify before you accept, and drafts your reply.
-          </p>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => {
-              setText(SAMPLE_BRIEF);
-              setState({ kind: "idle" });
-              ref.current?.focus();
-            }}
-            className="rounded-lg border border-sidebar-faint px-4 py-2 text-[14px] font-semibold text-sidebar-muted transition-colors duration-200 hover:bg-sidebar-active hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
-          >
-            Try a sample
-          </button>
-          <button
-            type="button"
-            onClick={analyze}
-            disabled={loading}
-            aria-busy={loading}
-            className="inline-flex min-w-[132px] items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:cursor-wait disabled:hover:bg-primary"
-          >
-            {loading ? (
-              <>
-                <Spinner />
-                Reading the chat…
-              </>
-            ) : (
-              "Analyze deal"
-            )}
-          </button>
-        </div>
+      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Works with">
+        {CHIPS.map((c) => (
+          <li key={c} className="rounded-full bg-quiet px-2.5 py-1 text-[12px] font-medium text-ink-secondary">
+            {c}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => {
+            setText(SAMPLE_BRIEF);
+            setState({ kind: "idle" });
+            ref.current?.focus();
+          }}
+          className="h-11 flex-1 rounded-xl border border-card-border bg-card px-4 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+        >
+          Try a sample
+        </button>
+        <button
+          type="button"
+          onClick={analyze}
+          disabled={loading}
+          aria-busy={loading}
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:hover:bg-primary sm:ml-auto sm:flex-none"
+        >
+          {loading ? (
+            <>
+              <Spinner />
+              Reading the chat…
+            </>
+          ) : (
+            "Analyze deal"
+          )}
+        </button>
       </div>
       <div aria-live="polite">
         <AnimatePresence>
@@ -139,14 +134,14 @@ export default function PastePanel() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, ease: EASE }}
-              className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[#fee2e2] px-4 py-2.5"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-late-soft px-4 py-2.5"
             >
-              <p className="text-[14px] font-medium text-[#b91c1c]">{state.message}</p>
+              <p className="text-[14px] font-medium text-late">{state.message}</p>
               {text.trim() && (
                 <button
                   type="button"
                   onClick={analyze}
-                  className="rounded-lg border border-[#b91c1c] px-3 py-1 text-[13px] font-semibold text-[#b91c1c] transition-colors duration-200 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b91c1c]"
+                  className="rounded-xl border border-late px-3 py-1 text-[13px] font-semibold text-late transition-colors duration-200 hover:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-late"
                 >
                   Try again
                 </button>
@@ -155,6 +150,9 @@ export default function PastePanel() {
           )}
         </AnimatePresence>
       </div>
-    </section>
+    </>
   );
+
+  if (bare) return body;
+  return <section className="rounded-tile border border-hairline bg-card p-5 shadow-card">{body}</section>;
 }

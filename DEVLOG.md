@@ -281,3 +281,33 @@
 - `test:payments:live`: 21/21. 10 reminders (5 stages, friendly and Pidgin) all carry INV-0005, ₦120,000 and the due date. Alert matching: sample match and the bank-shorthand alert ("Amt:120,000.00 CR ... AJO CIRCLE LTD", which the mock rule-based matcher misses) matched INV-0005; unmatched, debit and partial alerts correctly got no match.
 
 **Noticed (not changed):** several live reminders open with "hope you're doing well". The check only strips "I hope this message finds you well"-style openers, so these pass. Worth tightening the prompt if it bothers you.
+
+## 2026-12-18 · 14 · Fintech redesign, mobile first
+
+**Prompt:** Full visual redesign to a clean, mobile-first fintech style, like an iPhone banking app. UI only: no changes to logic, data, store or API. Update the CLAUDE.md design section.
+
+**Built:**
+- New palette and tokens: page #F7F7F8, white cards, hairline borders, green #16A34A as the only accent, plus red for late and amber for to clarify.
+- Status is now a tinted circle icon with coloured text, not filled pills.
+- Added `lucide-react` for icons.
+- Desktop: a white sidebar with a "New deal" button.
+- Mobile: a sticky header (search, bell) and a bottom tab bar with a raised green "+". The "+" opens a bottom sheet with the paste box. On desktop the same sheet is a centred dialog.
+- Home hero:
+  - "Owed to you" with an eye toggle that masks every amount, saved across visits.
+  - A green "paid this month" line.
+  - A money flow chart in plain SVG and Framer Motion. Its data comes from `getMoneyFlow()` in lib/deals.ts, a read-only helper. Lines draw in, there are range pills (1W, 1M, 3M, 1Y, All) and a hover/tap tooltip, and it works with the keyboard.
+- Home also has "Needs attention" (2 rows plus "Show more"), deals as list rows with filter pills, and a List / Board toggle on 1024px and wider.
+- Page content fades between routes. Rows fade and rise. Buttons press down 1px.
+- Other pages restyled to the same language. Invoice print is unchanged; app chrome is hidden in print.
+
+**Checked:**
+- In mock mode on port 3123, a new browser test of the redesign passed 34/34 at 390px and desktop. It covers the eye mask, chart redraw and tooltip, filters, board toggle, sheet, tab bar, search, 44px touch targets, reduced motion and print.
+- The earlier deal, payment-flow and page suites passed 30/30, 30/30 and 27/27.
+- Mock test scripts all pass: analyze 6/6, draft 10/10, plan 5/5, payments 21/21, reminders and invoice.
+
+**Bugs found and fixed:**
+- The chart restarted its draw-in on every resize. It is now keyed on range only.
+- Two navs were both labelled "Main", so the tab bar is now "Tab bar".
+- Amount asides ("₦100,000 paid") weren't masked by the eye toggle.
+- The mobile wordmark link was only 25px tall. It is now 44px.
+- The sheet re-ran its open effect when the parent re-rendered. It now keeps onClose in a ref.

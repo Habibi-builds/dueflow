@@ -7,6 +7,7 @@ import { formatShortDate } from "@/lib/dates";
 import { formatNaira } from "@/lib/format";
 import type { Deal } from "@/lib/sample-deals";
 import StatusPill, { type PillTone } from "./StatusPill";
+import { useUI } from "./ui/UIProvider";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,9 +28,10 @@ export function pill(deal: Deal, late: number): { tone: PillTone; label: string 
   }
 }
 
-function moneyLine(deal: Deal, late: number): { amount: string; amountClass: string; aside: string } {
+/** Amount and a short aside for a deal, shared by board cards and list rows. */
+export function moneyLine(deal: Deal, late: number): { amount: string; amountClass: string; aside: string } {
   const fee = deal.fee === null ? "Fee not stated" : formatNaira(deal.fee);
-  const feeClass = deal.fee === null ? "text-[#92400e]" : "text-ink";
+  const feeClass = deal.fee === null ? "text-clarify" : "text-ink";
   switch (deal.status) {
     case "new_offer":
       return { amount: fee, amountClass: feeClass, aside: `Offered ${formatShortDate(deal.receivedOn)}` };
@@ -45,7 +47,7 @@ function moneyLine(deal: Deal, late: number): { amount: string; amountClass: str
     case "invoiced":
       return {
         amount: `${formatNaira(balance(deal))} owed`,
-        amountClass: late > 0 ? "text-[#b91c1c]" : "text-ink",
+        amountClass: late > 0 ? "text-late" : "text-ink",
         aside: deal.paymentDueOn ? `Due ${formatShortDate(deal.paymentDueOn)}` : "",
       };
     case "paid": {
@@ -65,11 +67,13 @@ export default function DealCard({ deal, today, justAdded = false }: Props) {
   const late = daysLate(deal, today);
   const p = pill(deal, late);
   const m = moneyLine(deal, late);
+  const { mask } = useUI();
 
   return (
     <Link
       href={`/deals/${deal.id}`}
       aria-label={`${deal.brand}: ${p.label}. Open deal`}
+      data-press
       className="block rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
     <motion.article
@@ -79,16 +83,16 @@ export default function DealCard({ deal, today, justAdded = false }: Props) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       whileHover={{ y: -1 }}
       transition={{ duration: 0.3, ease: EASE, delay: justAdded ? 0.15 : 0 }}
-      className={`rounded-card border bg-card p-4 shadow-card ${late > 0 ? "border-[#b91c1c]" : "border-card-border"}`}
+      className={`rounded-card border bg-card p-4 shadow-card ${late > 0 ? "border-late" : "border-hairline"}`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="text-[15px] font-bold text-ink">{deal.brand}</h3>
+      <div className="flex flex-col gap-1.5">
+        <h3 className="text-[15px] font-semibold text-ink">{deal.brand}</h3>
         <StatusPill tone={p.tone}>{p.label}</StatusPill>
       </div>
       <p className="mt-1 truncate text-[14px] text-ink-secondary">{deliverablesLine(deal) || "No deliverables listed"}</p>
       <div className="mt-3 flex items-baseline justify-between gap-2">
-        <span className={`text-[15px] font-semibold tabular-nums ${m.amountClass}`}>{m.amount}</span>
-        <span className="text-[13px] text-ink-secondary">{m.aside}</span>
+        <span className={`text-[15px] font-semibold tabular-nums ${m.amountClass}`}>{mask(m.amount)}</span>
+        <span className="text-[13px] text-ink-secondary">{mask(m.aside)}</span>
       </div>
     </motion.article>
     </Link>

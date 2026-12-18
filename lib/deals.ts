@@ -1,6 +1,6 @@
 // Everything shown on the Deals page is worked out here from the deal list.
 
-import { daysBetween, formatDay } from "./dates";
+import { addDays, daysBetween, formatDay } from "./dates";
 import { formatNaira } from "./format";
 import type { Deal, DealStatus } from "./sample-deals";
 
@@ -138,4 +138,45 @@ export function dealDeadline(deal: Deal): string | null {
 /** Risk cards for a deal: saved analysis first, then sample risks. */
 export function dealRisks(deal: Deal) {
   return deal.analysis?.risks ?? deal.risks ?? [];
+}
+
+// ---- Money flow chart (home) ----
+
+export const FLOW_RANGES = ["1W", "1M", "3M", "1Y", "All"] as const;
+export type FlowRange = (typeof FLOW_RANGES)[number];
+/** paid: money in so far in the range (null after today). expected: paid plus open invoices due by that day. */
+export type FlowPoint = { date: string; paid: number | null; expected: number };
+
+const SPAN: Record<Exclude<FlowRange, "All">, number> = { "1W": 7, "1M": 30, "3M": 90, "1Y": 365 };
+
+/**
+ * Daily points for the money chart, from the real deals. The paid line is cumulative payments
+ * received in the range, up to today. The expected line adds each open invoice's balance on its
+ * due date, and runs a little past today so upcoming payments show.
+ */
+export function getMoneyFlow(deals: Deal[], today: string, range: FlowRange): FlowPoint[] {
+  const payments = deals.flatMap((d) => d.payments).filter((p) => p.on <= today);
+  const dues = deals
+    .filter((d) => d.status === "invoiced" && d.paymentDueOn && balance(d) > 0)
+    .map((d) => ({ on: d.paymentDueOn as string, amount: balance(d) }));
+
+  let span: number;
+  if (range === "All") {
+    const first = [...payments.map((p) => p.on), ...dues.map((x) => x.on), ...deals.map((d) => d.receivedOn)].sort()[0] ?? today;
+    span = Math.max(7, daysBetween(first, today) + 1);
+  } else {
+    span = SPAN[range];
+  }
+  const start = addDays(today, -(span - 1));
+  const end = addDays(today, Math.max(2, Math.round(span * 0.25)));
+
+  const inRange = payments.filter((p) => p.on >= start);
+  const points: FlowPoint[] = [];
+  for (let date = start; date <= end; date = addDays(date, 1)) {
+    const upTo = date < today ? date : today;
+    const paid = inRange.filter((p) => p.on <= upTo).reduce((s, p) => s + p.amount, 0);
+    const due = dues.filter((x) => x.on >= start && x.on <= date).reduce((s, x) => s + x.amount, 0);
+    points.push({ date, paid: date <= today ? paid : null, expected: paid + due });
+  }
+  return points;
 }

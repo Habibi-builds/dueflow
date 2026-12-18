@@ -1,56 +1,65 @@
 "use client";
 
 import { motion, MotionConfig } from "framer-motion";
+import { ChevronRight, CircleAlert, CircleHelp } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import type { AttentionItem } from "@/lib/deals";
 import SectionLabel from "./SectionLabel";
-
-const DOT: Record<AttentionItem["tone"], { halo: string; dot: string }> = {
-  red: { halo: "bg-[#fee2e2]", dot: "bg-[#b91c1c]" },
-  amber: { halo: "bg-[#fef3c7]", dot: "bg-[#92400e]" },
-};
+import { StatusIcon } from "./StatusPill";
+import { useUI } from "./ui/UIProvider";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const FIRST = 2;
 
+/** "Needs attention": the top 1 or 2 items as compact rows, the rest behind "Show N more". */
 export default function AttentionList({ items }: { items: AttentionItem[] }) {
+  const { mask } = useUI();
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, FIRST);
+
   return (
     <MotionConfig reducedMotion="user">
-      <section className="rounded-tile border border-card-border bg-card p-5 shadow-card lg:col-span-2">
-        <SectionLabel>Needs your attention</SectionLabel>
+      <section id="attention" aria-label="Needs attention" className="scroll-mt-20 rounded-tile border border-hairline bg-card p-3 shadow-card md:p-4">
+        <SectionLabel className="px-2 pt-1">Needs attention</SectionLabel>
         {items.length === 0 ? (
-          <p className="mt-4 text-[14px] text-ink-secondary">Nothing needs you right now.</p>
+          <p className="px-2 py-4 text-[14px] text-ink-secondary">Nothing needs you right now.</p>
         ) : (
-          <motion.ul
-            className="mt-2 divide-y divide-card-border"
-            initial="hidden"
-            animate="show"
-            variants={{ show: { transition: { staggerChildren: 0.07 } } }}
-          >
-            {items.map((item) => (
+          <ul className="mt-1 flex flex-col">
+            {shown.map((item, i) => (
               <motion.li
                 key={item.id}
-                className="flex items-center gap-3 py-3"
-                variants={{
-                  hidden: { opacity: 0, x: -12 },
-                  show: { opacity: 1, x: 0, transition: { duration: 0.3, ease: EASE } },
-                }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: EASE, delay: i * 0.05 }}
               >
-                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${DOT[item.tone].halo}`}>
-                  <span className={`h-2 w-2 rounded-full ${DOT[item.tone].dot}`} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold text-ink">{item.title}</p>
-                  <p className="text-[14px] text-ink-secondary">{item.detail}</p>
-                </div>
                 <Link
                   href={item.href}
-                  className="shrink-0 rounded-lg border border-card-border bg-card px-3 py-1.5 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  data-press
+                  className="flex min-h-[64px] items-center gap-3 rounded-card px-2 py-2 transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  {item.action}
+                  <StatusIcon tone={item.tone === "red" ? "overdue" : "clarify"} icon={item.tone === "red" ? CircleAlert : CircleHelp} size={36} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-medium text-ink">{mask(item.title)}</span>
+                    <span className={`block text-[13px] ${item.tone === "red" ? "text-late" : "text-clarify"}`}>{item.detail}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-primary">
+                    {item.action}
+                    <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+                  </span>
                 </Link>
               </motion.li>
             ))}
-          </motion.ul>
+          </ul>
+        )}
+        {items.length > FIRST && (
+          <button
+            type="button"
+            onClick={() => setAll((a) => !a)}
+            className="ml-2 mt-1 h-9 text-[13px] font-medium text-ink-secondary hover:text-ink"
+          >
+            {all ? "Show less" : `Show ${items.length - FIRST} more`}
+          </button>
         )}
       </section>
     </MotionConfig>

@@ -1,45 +1,48 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useUI } from "./ui/UIProvider";
+import { isActive, NAV } from "./ui/nav";
 import Wordmark from "./Wordmark";
 
-const NAV = [
-  { label: "Deals", href: "/" },
-  { label: "Invoices", href: "/invoices" },
-  { label: "Payments", href: "/payments" },
-  { label: "Settings", href: "/settings" },
-];
-
+/** Desktop navigation (768px and up): white, hairline border, light nav. */
 export default function Sidebar() {
   const pathname = usePathname();
+  const { setNewDealOpen } = useUI();
 
   return (
-    <aside className="sticky top-0 z-30 bg-sidebar md:fixed md:inset-y-0 md:left-0 md:w-[200px]">
-      <div className="flex items-center gap-4 px-4 py-3 md:block md:px-4 md:py-6">
-        <div className="shrink-0 md:px-2 md:pb-8">
-          <Wordmark />
-        </div>
-        <nav className="-mx-1 flex min-w-0 gap-1 overflow-x-auto md:mx-0 md:flex-col">
-          {NAV.map((item) => {
-            const active = item.href === "/" ? pathname === "/" || pathname.startsWith("/deals") : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`whitespace-nowrap rounded-lg px-3 py-2 text-[14px] font-medium transition-colors duration-200 ${
-                  active
-                    ? "bg-sidebar-active text-white"
-                    : "text-sidebar-muted hover:bg-sidebar-active/60 hover:text-white"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+    <aside data-chrome className="fixed inset-y-0 left-0 z-30 hidden w-[220px] flex-col border-r border-hairline bg-card px-4 py-6 md:flex">
+      <Link href="/" className="px-2" aria-label="dueflow home">
+        <Wordmark />
+      </Link>
+      <button
+        type="button"
+        onClick={() => setNewDealOpen(true)}
+        className="mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <Plus size={18} strokeWidth={2.25} aria-hidden="true" />
+        New deal
+      </button>
+      <nav className="mt-6 flex flex-col gap-1" aria-label="Main">
+        {NAV.map(({ label, href, icon: Icon }) => {
+          const active = isActive(href, pathname);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition-colors duration-200 ${
+                active ? "bg-app text-ink" : "text-ink-secondary hover:bg-app hover:text-ink"
+              }`}
+            >
+              <Icon size={18} strokeWidth={1.75} className={active ? "text-primary" : ""} aria-hidden="true" />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
     </aside>
   );
 }

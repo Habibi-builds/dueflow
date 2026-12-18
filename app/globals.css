@@ -3,9 +3,27 @@
 @tailwind utilities;
 
 body {
-  background: #f4f5f7;
-  color: #111827;
+  background: #f7f7f8;
+  color: #111111;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Press-down: buttons and button-like links sink 1px while pressed. */
+button:not(:disabled):active,
+a[data-press]:active {
+  transform: translateY(1px);
+}
+
+/* Room for the iPhone home indicator under the bottom tab bar. */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Big money numbers: tight and confident. */
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -21,8 +39,9 @@ body {
   @page { size: A4; margin: 12mm; }
   body:has(.invoice-sheet) { background: #ffffff !important; }
   body:has(.invoice-sheet) > aside,
+  body:has(.invoice-sheet) [data-chrome],
   body:has(.invoice-sheet) .invoice-controls { display: none !important; }
-  body:has(.invoice-sheet) > main { padding: 0 !important; min-height: 0 !important; }
+  body:has(.invoice-sheet) main { padding: 0 !important; min-height: 0 !important; }
   .invoice-page { padding: 0 !important; background: #ffffff !important; }
   .invoice-sheet { width: 100%; max-width: none !important; min-height: 265mm !important; margin: 0 !important; padding: 8mm !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .invoice-sheet tr, .invoice-sheet footer, .invoice-sheet dl { break-inside: avoid; }

@@ -3,11 +3,13 @@
 import { animate, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { formatNaira } from "@/lib/format";
+import { useUI } from "./ui/UIProvider";
 
 type Props = { value: number; className?: string };
 
 /** Counts a naira amount up or down to `value` over 400ms. */
 export default function CountUp({ value, className }: Props) {
+  const { hidden, money } = useUI();
   const reduce = useReducedMotion();
   const from = useRef(0);
   const [shown, setShown] = useState(0);
@@ -29,8 +31,8 @@ export default function CountUp({ value, className }: Props) {
 
   return (
     <span className={className}>
-      <span aria-hidden="true">{formatNaira(shown)}</span>
-      <span className="sr-only">{formatNaira(value)}</span>
+      <span aria-hidden="true">{hidden ? money(0) : formatNaira(shown)}</span>
+      <span className="sr-only">{hidden ? "Amount hidden" : formatNaira(value)}</span>
     </span>
   );
 }

@@ -17,6 +17,7 @@ import { getDeal, markMoved, upsertDeal } from "@/lib/store";
 import { pill } from "../DealCard";
 import SectionLabel from "../SectionLabel";
 import DraftLabel from "../DraftLabel";
+import Back from "../BackLink";
 import Spinner from "../Spinner";
 import StatusPill from "../StatusPill";
 import NegotiatePanel from "../review/NegotiatePanel";
@@ -27,9 +28,9 @@ import Timeline from "./Timeline";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const PRIMARY_BTN =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70";
 const SECONDARY_BTN =
-  "inline-flex items-center justify-center rounded-lg border border-card-border bg-card px-4 py-2.5 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app";
+  "inline-flex items-center justify-center rounded-xl border border-card-border bg-card px-4 py-2.5 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app";
 
 export default function DealDetail({ id, today, sampleDay }: { id: string; today: string; sampleDay: string }) {
   // undefined while reading storage, null when there's no such deal.
@@ -156,9 +157,9 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
 
   if (deal === null) {
     return (
-      <div className="mx-auto max-w-[1200px] px-5 py-6 md:px-8 md:py-8">
+      <div className="mx-auto max-w-[1200px] px-4 py-5 md:px-8 md:py-8">
         <BackLink />
-        <div className="mt-4 rounded-tile border border-card-border bg-card p-6 shadow-card">
+        <div className="mt-4 rounded-tile border border-hairline bg-card p-6 shadow-card">
           <h1 className="text-[15px] font-semibold text-ink">We can&apos;t find this deal.</h1>
           <p className="mt-1 text-[14px] text-ink-secondary">It may have been saved in another browser.</p>
         </div>
@@ -177,10 +178,10 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto max-w-[1200px] px-5 py-6 md:px-8 md:py-8">
+      <div className="mx-auto max-w-[1200px] px-4 py-5 md:px-8 md:py-8">
         <BackLink />
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-[28px] font-bold leading-tight text-ink">{deal.brand}</h1>
+          <h1 className="text-[28px] font-semibold leading-tight text-ink">{deal.brand}</h1>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={p.label}
@@ -217,7 +218,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
           )}
         </AnimatePresence>
         {saveError && (
-          <p role="alert" className="mt-3 text-[14px] text-[#b91c1c]">
+          <p role="alert" className="mt-3 text-[14px] text-late">
             {saveError}
           </p>
         )}
@@ -226,7 +227,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
           {deal.message ? (
             <OriginalMessage message={deal.message} risks={risks} active={active} onActive={setActive} practice={practice} />
           ) : (
-            <section className="rounded-tile border border-card-border bg-card p-5 shadow-card">
+            <section className="rounded-tile border border-hairline bg-card p-5 shadow-card">
               <SectionLabel>Original message</SectionLabel>
               <p className="mt-3 text-[14px] text-ink-secondary">No message saved with this deal.</p>
             </section>
@@ -234,7 +235,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
 
           <div className="flex flex-col gap-6">
             {/* What to do next, by status */}
-            <section className="rounded-tile border border-card-border bg-card p-5 shadow-card">
+            <section className="rounded-tile border border-hairline bg-card p-5 shadow-card">
               {deal.status === "new_offer" && (
                 <>
                   <p className="text-[15px] font-semibold text-ink">Happy with the terms?</p>
@@ -279,7 +280,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
                     <SectionLabel>Timeline</SectionLabel>
                     <p className="mt-3 text-[14px] text-ink-secondary">No timeline yet for this deal.</p>
                     {planError && (
-                      <p role="alert" className="mt-2 text-[14px] text-[#b91c1c]">
+                      <p role="alert" className="mt-2 text-[14px] text-late">
                         {planError}
                       </p>
                     )}
@@ -294,7 +295,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
                 <>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <p className={`text-[15px] font-semibold ${late > 0 ? "text-[#b91c1c]" : "text-ink"}`}>
+                      <p className={`text-[15px] font-semibold ${late > 0 ? "text-late" : "text-ink"}`}>
                         {late > 0
                           ? `${deal.brand} owes you ${formatNaira(invoice.balance ?? 0)}. ${late} ${late === 1 ? "day" : "days"} late.`
                           : `Invoiced${deal.invoicedOn ? ` ${formatDay(deal.invoicedOn)}` : ""}.`}
@@ -327,10 +328,10 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
               )}
             </section>
 
-            <section className="rounded-tile border border-card-border bg-card p-5 shadow-card">
+            <section className="rounded-tile border border-hairline bg-card p-5 shadow-card">
               <SectionLabel>Deliverables</SectionLabel>
               {deal.deliverables.length ? (
-                <ul className="mt-3 flex flex-col divide-y divide-card-border">
+                <ul className="mt-3 flex flex-col divide-y divide-hairline">
                   {deal.deliverables.map((d, i) => (
                     <li key={i} className="flex items-baseline justify-between gap-3 py-2 text-[14px]">
                       <span className="text-ink">{d.task}</span>
@@ -393,7 +394,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
             {deal.draft && (
               <section>
                 <SectionLabel>Saved reply</SectionLabel>
-                <div className="mt-3 rounded-card border border-card-border bg-card p-4 shadow-card">
+                <div className="mt-3 rounded-card border border-hairline bg-card p-4 shadow-card">
                   <p className="text-[13px] text-ink-secondary">
                     {deal.draft.kind === "accept" ? "Accept reply" : "Negotiation reply"}, {TONE_LABEL[deal.draft.tone]}
                   </p>
@@ -402,7 +403,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
                   <button
                     type="button"
                     onClick={() => copyDraft(deal.draft!.message)}
-                    className="mt-3 rounded-lg border border-card-border px-3 py-1.5 text-[13px] font-semibold text-ink transition-colors duration-200 hover:bg-app"
+                    className="mt-3 rounded-xl border border-card-border px-3 py-1.5 text-[13px] font-semibold text-ink transition-colors duration-200 hover:bg-app"
                   >
                     {copied ? "Copied" : "Copy"}
                   </button>
@@ -430,11 +431,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
 }
 
 function BackLink() {
-  return (
-    <Link href="/" className="text-[14px] font-medium text-ink-secondary transition-colors duration-200 hover:text-ink">
-      Back to Deals
-    </Link>
-  );
+  return <Back>Back to Deals</Back>;
 }
 
 function Money({ label, value, green = false }: { label: string; value: number | null; green?: boolean }) {
@@ -443,7 +440,7 @@ function Money({ label, value, green = false }: { label: string; value: number |
       <dt className="text-[13px] text-ink-secondary">{label}</dt>
       <dd
         className={`mt-0.5 ${
-          value === null ? "text-[13px] font-medium text-[#92400e]" : `text-[18px] font-bold ${green ? "text-primary" : "text-ink"}`
+          value === null ? "text-[13px] font-medium text-clarify" : `text-[18px] font-semibold ${green ? "text-primary" : "text-ink"}`
         }`}
       >
         {value === null ? "Not stated" : formatNaira(value)}

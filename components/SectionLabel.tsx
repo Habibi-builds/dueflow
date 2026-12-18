@@ -1,7 +1,4 @@
+/** Quiet section heading: sentence case, 15px semibold. */
 export default function SectionLabel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <h2 className={`text-[13px] font-semibold uppercase tracking-[.6px] text-ink-secondary ${className}`}>
-      {children}
-    </h2>
-  );
+  return <h2 className={`text-[15px] font-semibold text-ink ${className}`}>{children}</h2>;
 }

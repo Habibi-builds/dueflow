@@ -7,8 +7,8 @@ import { plural } from "@/lib/deals";
 import SectionLabel from "../SectionLabel";
 
 const MARK: Record<Risk["severity"], { base: string; active: string }> = {
-  high: { base: "bg-[#fee2e2]", active: "ring-2 ring-[#b91c1c]" },
-  medium: { base: "bg-[#fef3c7]", active: "ring-2 ring-[#92400e]" },
+  high: { base: "bg-late-soft", active: "ring-2 ring-late" },
+  medium: { base: "bg-clarify-soft", active: "ring-2 ring-[#B45309]" },
 };
 
 type Props = {
@@ -24,7 +24,7 @@ export default function OriginalMessage({ message, risks, active, onActive, prac
   const highlighted = segments.filter((s) => s.risk !== null).length;
 
   return (
-    <section className="rounded-tile border border-card-border bg-card p-5 shadow-card lg:sticky lg:top-8">
+    <section className="rounded-tile border border-hairline bg-card p-5 shadow-card lg:sticky lg:top-8">
       <SectionLabel>Original message</SectionLabel>
       <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-[1.75] text-ink">
         {segments.map((s, i) =>

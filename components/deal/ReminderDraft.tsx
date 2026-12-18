@@ -76,7 +76,7 @@ export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
         <button
           type="button"
           onClick={() => draft(tone)}
-          className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
+          className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
         >
           Draft reminder
         </button>
@@ -85,7 +85,7 @@ export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
           <p className="text-[13px] text-ink-secondary">
             {STAGE_LABEL[stage]} for {formatNaira(invoice.balance)}
           </p>
-          <div role="radiogroup" aria-label="Reminder tone" className="mt-2 grid grid-cols-4 gap-1 rounded-lg bg-app p-1">
+          <div role="radiogroup" aria-label="Reminder tone" className="mt-2 grid grid-cols-4 gap-1 rounded-xl bg-app p-1">
             {DRAFT_TONES.map((t) => (
               <button
                 key={t}
@@ -103,15 +103,15 @@ export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
             ))}
           </div>
 
-          <div className="mt-3 min-h-[96px] rounded-card border border-card-border bg-card p-4 text-[15px] leading-relaxed text-ink" aria-live="polite">
+          <div className="mt-3 min-h-[96px] rounded-card border border-hairline bg-card p-4 text-[15px] leading-relaxed text-ink" aria-live="polite">
             {status.kind === "loading" ? (
               <p className="flex items-center gap-2 text-[14px] text-ink-secondary">
                 <Spinner /> Writing the reminder…
               </p>
             ) : status.kind === "error" ? (
-              <div role="alert" className="rounded-lg bg-[#fee2e2] px-3 py-2.5">
-                <p className="text-[14px] font-medium text-[#b91c1c]">{status.message}</p>
-                <button type="button" onClick={() => draft(tone)} className="mt-1 text-[14px] font-semibold text-[#b91c1c] underline">
+              <div role="alert" className="rounded-xl bg-late-soft px-3 py-2.5">
+                <p className="text-[14px] font-medium text-late">{status.message}</p>
+                <button type="button" onClick={() => draft(tone)} className="mt-1 text-[14px] font-semibold text-late underline">
                   Try again
                 </button>
               </div>
@@ -133,7 +133,7 @@ export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
                 <button
                   type="button"
                   onClick={() => copy(message)}
-                  className="rounded-lg border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app"
+                  className="rounded-xl border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app"
                 >
                   {copied ? "Copied" : "Copy"}
                 </button>
@@ -141,7 +141,7 @@ export default function ReminderDraft({ stage, invoice, whatsapp }: Props) {
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg bg-primary px-4 py-2 text-center text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
+                  className="rounded-xl bg-primary px-4 py-2 text-center text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
                 >
                   {whatsapp ? "Open in WhatsApp" : "Open WhatsApp (choose chat)"}
                 </a>

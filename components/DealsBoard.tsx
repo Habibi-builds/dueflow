@@ -12,7 +12,7 @@ type Props = { deals: Deal[]; today: string; justAddedId: string | null };
 export default function DealsBoard({ deals, today, justAddedId }: Props) {
   return (
     <LayoutGroup>
-      <section aria-label="Deals board" className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4 xl:gap-4">
+      <section aria-label="Deals board" className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4 xl:gap-4">
         {STATUS_ORDER.map((status) => {
           const inColumn = deals.filter((d) => d.status === status);
           return (

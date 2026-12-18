@@ -15,6 +15,8 @@ A brand sends a creator a deal on WhatsApp, Instagram or email, in English or Pi
 
 All data in this project is sample data. There is no real personal information.
 
+**Look:** a clean, mobile-first fintech app. On phones there's a bottom tab bar with a green "+" that opens the paste box as a sheet. On desktop there's a white sidebar. Home shows what you're owed (the eye icon hides every amount), a money flow chart (money paid in versus money expected, 1W to All), what needs attention, and your deals as a list. Large screens can switch the list to the board.
+
 **Status:** early build. Paste a brand's message on Deals and tap Analyze deal. Dueflow reads it, highlights the risky lines, and lets you edit the terms. Tap Negotiate to get a reply in your voice, in a professional, friendly, firm or Pidgin tone, ready to copy, open in WhatsApp or send by email. If the message includes the brand's number or email, Dueflow picks it up, so WhatsApp opens that exact chat. You can also type the number in yourself. You can then save the deal as a new offer, along with the last reply you drafted. Tap any deal to open its page: the message with risky lines highlighted, money, contact and saved reply. Accept a new offer and Dueflow plans a short timeline back from the deadline (Write idea, Shoot and edit, Send draft for approval, Post, Send post links). Tick steps as you go; late ones turn red, and the Post step needs the live link. When every step is done, Ready to invoice moves the deal to Invoiced and opens its invoice (print or save as PDF, or copy the text). Overdue deals get a Draft reminder button that writes a payment reminder, firmer the later the payment is. On Payments, paste a bank credit alert: Dueflow matches it to the open invoice it pays and asks before marking it paid. The card then moves to Paid and the tiles update. Invoices lists every invoice with totals for outstanding, overdue and paid. Settings shows the sample creator profile used on invoices, and has the demo controls. To demo late payments, set "Pretend today" on Settings or Payments: the board, tiles, overdue pills, timelines, invoices and reminders all use that date until you reset it. "Reset demo data" on Settings clears everything Dueflow saved in your browser. Drafts written in mock mode are labelled "Practice draft"; drafts from the live AI say "Draft. Review before sending." Saved deals are kept in your browser (localStorage) next to the sample deals. There is no database yet.
 
 ## How to run it
@@ -86,6 +88,7 @@ We used these libraries as they are. We did not copy code from other projects.
 | [React](https://github.com/facebook/react) 18 | UI | MIT |
 | [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) 3 | Styling | MIT |
 | [Framer Motion](https://github.com/motiondivision/motion) | Animation | MIT |
+| [Lucide](https://github.com/lucide-icons/lucide) (`lucide-react`) | Outline icons | ISC |
 | [supabase-js](https://github.com/supabase/supabase-js) | Database client | MIT |
 | [@google/genai](https://github.com/googleapis/js-genai) | Gemini API client | Apache-2.0 |
 | [tsx](https://github.com/privatenumber/tsx) | Runs the TypeScript test script | MIT |

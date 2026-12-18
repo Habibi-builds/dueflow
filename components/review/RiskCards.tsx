@@ -6,7 +6,7 @@ import SectionLabel from "../SectionLabel";
 import StatusPill from "../StatusPill";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const ACTIVE_BORDER: Record<Risk["severity"], string> = { high: "border-[#b91c1c]", medium: "border-[#92400e]" };
+const ACTIVE_BORDER: Record<Risk["severity"], string> = { high: "border-late", medium: "border-clarify" };
 
 type Props = { risks: Risk[]; active: number | null; onActive: (risk: number | null) => void; practice?: boolean };
 
@@ -15,7 +15,7 @@ export default function RiskCards({ risks, active, onActive, practice = false }:
     <section>
       <SectionLabel>Worth clarifying before you accept</SectionLabel>
       {practice ? (
-        <p className="mt-3 rounded-card border border-[#fef3c7] bg-[#fef3c7] px-4 py-3 text-[14px] text-[#92400e]">
+        <p className="mt-3 rounded-card border border-clarify-soft bg-clarify-soft px-4 py-3 text-[14px] text-clarify">
           Not checked. Practice mode doesn&apos;t read new messages, so it can&apos;t say whether these terms are safe.
         </p>
       ) : risks.length === 0 ? (
@@ -51,7 +51,7 @@ export default function RiskCards({ risks, active, onActive, practice = false }:
               </div>
               <p className="mt-1 text-[14px] text-ink-secondary">{r.why}</p>
               <p className="mt-2 text-[13px] italic text-ink-secondary">“{r.quote}”</p>
-              <p className="mt-3 rounded-lg bg-app px-3 py-2 text-[14px] text-ink">
+              <p className="mt-3 rounded-xl bg-app px-3 py-2 text-[14px] text-ink">
                 <span className="font-semibold">Try: </span>
                 {r.suggestion}
               </p>

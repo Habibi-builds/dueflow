@@ -90,12 +90,12 @@ export default function ReviewDeal({ today }: { today: string }) {
 
   if (review === null || !draft) {
     return (
-      <div className="mt-6 rounded-tile border border-card-border bg-card p-6 shadow-card">
+      <div className="mt-6 rounded-tile border border-hairline bg-card p-6 shadow-card">
         <p className="text-[15px] font-semibold text-ink">Nothing to review yet.</p>
         <p className="mt-1 text-[14px] text-ink-secondary">Paste a brand&apos;s message on Deals and tap Analyze deal.</p>
         <Link
           href="/"
-          className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
+          className="mt-4 inline-block rounded-xl bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
         >
           Go to Deals
         </Link>
@@ -136,7 +136,7 @@ export default function ReviewDeal({ today }: { today: string }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: EASE }}
-            className="flex items-start justify-between gap-3 rounded-tile border border-card-border bg-card p-5 shadow-card"
+            className="flex items-start justify-between gap-3 rounded-tile border border-hairline bg-card p-5 shadow-card"
           >
             <p className="text-[15px] leading-relaxed text-ink">{draft.summary}</p>
             <span className="shrink-0 rounded-full bg-app px-2.5 py-0.5 text-[12px] font-semibold text-ink-secondary">
@@ -151,14 +151,14 @@ export default function ReviewDeal({ today }: { today: string }) {
           <section>
             <SectionLabel>Missing from this deal</SectionLabel>
             {draft.practice ? (
-              <p className="mt-3 text-[14px] text-[#92400e]">Not checked in practice mode.</p>
+              <p className="mt-3 text-[14px] text-clarify">Not checked in practice mode.</p>
             ) : draft.missing.length === 0 ? (
               <p className="mt-3 text-[14px] text-ink-secondary">Nothing important is missing.</p>
             ) : (
               <ul className="mt-3 flex flex-col gap-1.5">
                 {draft.missing.map((m) => (
                   <li key={m} className="flex items-center gap-2 text-[14px] text-ink">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#92400e]" />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B45309]" />
                     {m}
                   </li>
                 ))}
@@ -167,18 +167,18 @@ export default function ReviewDeal({ today }: { today: string }) {
           </section>
 
           <div className="flex flex-col-reverse gap-3 border-t border-card-border pt-5 sm:flex-row sm:items-center sm:justify-end">
-            {saveError && <p role="alert" className="text-[14px] font-medium text-[#b91c1c] sm:mr-auto">{saveError}</p>}
+            {saveError && <p role="alert" className="text-[14px] font-medium text-late sm:mr-auto">{saveError}</p>}
             <button
               type="button"
               onClick={() => setPanelOpen(true)}
-              className="rounded-lg border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-xl border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Negotiate
             </button>
             <button
               type="button"
               onClick={save}
-              className="rounded-lg bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="rounded-xl bg-primary px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Save as new offer
             </button>

@@ -11,7 +11,7 @@ import StatusPill from "../StatusPill";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SECONDARY_BTN =
-  "rounded-lg border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app disabled:opacity-50";
+  "rounded-xl border border-card-border bg-card px-4 py-2 text-[14px] font-semibold text-ink transition-colors duration-200 hover:bg-app disabled:opacity-50";
 
 /** Clears every Dueflow key in this browser (saved deals, reviews, pretend date). */
 function clearDemoData() {
@@ -66,7 +66,7 @@ export default function SettingsView({ realToday }: { realToday: string }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <section className="rounded-tile border border-card-border bg-card p-5 shadow-card">
+        <section className="rounded-tile border border-hairline bg-card p-5 shadow-card">
           <div className="flex items-center justify-between gap-3">
             <SectionLabel>Your profile</SectionLabel>
             <StatusPill tone="neutral">Sample</StatusPill>
@@ -90,7 +90,7 @@ export default function SettingsView({ realToday }: { realToday: string }) {
           </p>
         </section>
 
-        <section className="rounded-tile border border-card-border bg-card p-5 shadow-card">
+        <section className="rounded-tile border border-hairline bg-card p-5 shadow-card">
           <SectionLabel>Demo controls</SectionLabel>
           <label htmlFor="settings-demo-date" className="mt-4 block text-[14px] font-semibold text-ink">
             Pretend today is
@@ -102,7 +102,7 @@ export default function SettingsView({ realToday }: { realToday: string }) {
               disabled={!ready}
               value={demo ?? realToday}
               onChange={(e) => e.target.value && changeDate(e.target.value)}
-              className="rounded-lg border border-card-border bg-card px-3 py-2 text-[14px] text-ink outline-none transition-colors duration-200 focus:border-primary"
+              className="rounded-xl border border-card-border bg-card px-3 py-2 text-[14px] text-ink outline-none transition-colors duration-200 focus:border-primary"
             />
             <button type="button" disabled={!ready || !demo} onClick={() => changeDate(null)} className={SECONDARY_BTN}>
               Use real date
@@ -121,7 +121,7 @@ export default function SettingsView({ realToday }: { realToday: string }) {
               type="button"
               disabled={!ready}
               onClick={() => setConfirming(true)}
-              className="mt-3 rounded-lg border border-[#b91c1c] bg-card px-4 py-2 text-[14px] font-semibold text-[#b91c1c] transition-colors duration-200 hover:bg-[#fee2e2] disabled:opacity-50"
+              className="mt-3 rounded-xl border border-late bg-card px-4 py-2 text-[14px] font-semibold text-late transition-colors duration-200 hover:bg-late-soft disabled:opacity-50"
             >
               Reset demo data
             </button>
@@ -131,13 +131,13 @@ export default function SettingsView({ realToday }: { realToday: string }) {
           </p>
         </section>
 
-        <section className="rounded-tile border border-card-border bg-card p-5 shadow-card lg:col-span-2">
+        <section className="rounded-tile border border-hairline bg-card p-5 shadow-card lg:col-span-2">
           <SectionLabel>About</SectionLabel>
           <p className="mt-3 text-[15px] text-ink">
             Dueflow reads a brand&apos;s message, flags what to clarify, drafts your replies, tracks the work and chases the
             payment.
           </p>
-          <p className="mt-2 text-[14px] font-medium text-[#92400e]">AI can make mistakes. Check before you send.</p>
+          <p className="mt-2 text-[14px] font-medium text-clarify">AI can make mistakes. Check before you send.</p>
         </section>
       </div>
 
@@ -149,7 +149,7 @@ export default function SettingsView({ realToday }: { realToday: string }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f172a]/40 px-5"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/30 px-5"
             onClick={() => setConfirming(false)}
           >
             <motion.div
@@ -162,9 +162,9 @@ export default function SettingsView({ realToday }: { realToday: string }) {
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.24, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[420px] rounded-tile border border-card-border bg-card p-5 shadow-panel"
+              className="w-full max-w-[420px] rounded-tile border border-hairline bg-card p-5 shadow-panel"
             >
-              <h2 id="reset-title" className="text-[17px] font-bold text-ink">
+              <h2 id="reset-title" className="text-[17px] font-semibold text-ink">
                 Reset demo data?
               </h2>
               <p id="reset-body" className="mt-2 text-[14px] text-ink-secondary">
@@ -178,7 +178,7 @@ export default function SettingsView({ realToday }: { realToday: string }) {
                 <button
                   type="button"
                   onClick={resetDemo}
-                  className="rounded-lg bg-[#b91c1c] px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:opacity-90"
+                  className="rounded-xl bg-[#B91C1C] px-4 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:opacity-90"
                 >
                   Reset and reload
                 </button>

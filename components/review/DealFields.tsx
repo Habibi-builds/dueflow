@@ -16,9 +16,9 @@ const item = {
 };
 
 const inputBase =
-  "w-full rounded-lg border px-3 py-2 text-[14px] text-ink transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary";
+  "w-full rounded-xl border px-3 py-2 text-[14px] text-ink transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary";
 const filled = "border-card-border bg-card";
-const empty = "border-[#fef3c7] bg-[#fef3c7] placeholder:text-[#92400e]";
+const empty = "border-clarify-soft bg-clarify-soft placeholder:text-clarify";
 
 function Field({ id, label, isEmpty, hint, children }: {
   id: string;
@@ -33,7 +33,7 @@ function Field({ id, label, isEmpty, hint, children }: {
         <label htmlFor={id} className="text-[13px] font-semibold text-ink-secondary">
           {label}
         </label>
-        {isEmpty && <span className="text-[12px] font-semibold text-[#92400e]">Not stated</span>}
+        {isEmpty && <span className="text-[12px] font-semibold text-clarify">Not stated</span>}
       </div>
       {children}
       {hint && <p className="mt-1 text-[12px] text-ink-secondary">{hint}</p>}
@@ -126,9 +126,9 @@ function ContactField({ id, label, type, value, onChange, check, placeholder }: 
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onChange={(e) => onChange(e.target.value || null)}
-        className={`${inputBase} ${showError ? "border-[#b91c1c] bg-card" : filled} placeholder:text-ink-secondary`}
+        className={`${inputBase} ${showError ? "border-late bg-card" : filled} placeholder:text-ink-secondary`}
       />
-      <p id={`${id}-note`} className={`mt-1 min-h-[16px] text-[12px] ${showError ? "font-medium text-[#b91c1c]" : "text-ink-secondary"}`}>
+      <p id={`${id}-note`} className={`mt-1 min-h-[16px] text-[12px] ${showError ? "font-medium text-late" : "text-ink-secondary"}`}>
         {showError ? error : hint}
       </p>
     </motion.div>
@@ -148,7 +148,7 @@ export default function DealFields({ draft, onChange }: Props) {
   const deadlineHint = draft.deadline_text ? `Brand said: “${draft.deadline_text}”` : null;
 
   return (
-    <section className="rounded-tile border border-card-border bg-card p-5 shadow-card">
+    <section className="rounded-tile border border-hairline bg-card p-5 shadow-card">
       <SectionLabel>Deal details</SectionLabel>
       <motion.div
         className="mt-4 flex flex-col gap-4"

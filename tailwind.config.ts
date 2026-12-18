@@ -5,23 +5,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        sidebar: { DEFAULT: "#0f172a", active: "#1e293b", muted: "#cbd5e1", faint: "#64748b" },
-        app: "#f4f5f7",
-        card: { DEFAULT: "#ffffff", border: "#e5e7eb" },
-        ink: { DEFAULT: "#111827", secondary: "#6b7280" },
-        primary: { DEFAULT: "#16a34a", hover: "#15803d" },
-        logo: "#22c55e",
+        app: "#F7F7F8",
+        card: { DEFAULT: "#FFFFFF", border: "#E5E7EB" },
+        hairline: "#F1F1F1",
+        ink: { DEFAULT: "#111111", secondary: "#6B7280", muted: "#9CA3AF" },
+        primary: { DEFAULT: "#16A34A", hover: "#15803D", soft: "#F0FDF4" },
+        late: { DEFAULT: "#B91C1C", soft: "#FEF2F2" },
+        clarify: { DEFAULT: "#B45309", soft: "#FFFBEB" },
+        quiet: "#F3F4F6",
+        logo: "#16A34A",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
       borderRadius: {
-        card: "12px",
-        tile: "14px",
+        card: "16px",
+        tile: "20px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(0,0,0,.04)",
-        panel: "0 12px 40px rgba(0,0,0,.15)",
+        card: "0 1px 2px rgba(17,17,17,.03)",
+        panel: "0 16px 48px rgba(17,17,17,.14)",
+        sheet: "0 -8px 40px rgba(17,17,17,.12)",
       },
     },
   },

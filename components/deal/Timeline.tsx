@@ -90,7 +90,7 @@ export default function Timeline({ steps, today, onChange }: Props) {
             <li
               key={step.id}
               className={`rounded-card border bg-card px-4 py-3 transition-colors duration-200 ${
-                late > 0 ? "border-[#b91c1c]" : "border-card-border"
+                late > 0 ? "border-late" : "border-card-border"
               }`}
             >
               <div className="flex items-start gap-3">
@@ -104,8 +104,8 @@ export default function Timeline({ steps, today, onChange }: Props) {
                     step.done
                       ? "border-primary bg-primary"
                       : late > 0
-                        ? "border-[#b91c1c] bg-card"
-                        : "border-[#cbd5e1] bg-card hover:border-primary"
+                        ? "border-late bg-card"
+                        : "border-[#9CA3AF] bg-card hover:border-primary"
                   }`}
                 >
                   <AnimatePresence initial={false}>
@@ -137,7 +137,7 @@ export default function Timeline({ steps, today, onChange }: Props) {
                     </span>
                     <span
                       className={`whitespace-nowrap text-[13px] ${
-                        late > 0 ? "font-semibold text-[#b91c1c]" : "text-ink-secondary"
+                        late > 0 ? "font-semibold text-late" : "text-ink-secondary"
                       }`}
                     >
                       {formatDay(step.due)}
@@ -190,28 +190,28 @@ export default function Timeline({ steps, today, onChange }: Props) {
                             placeholder="https://www.instagram.com/reel/..."
                             aria-invalid={linkError ? true : undefined}
                             aria-describedby={linkError ? `link-error-${step.id}` : undefined}
-                            className={`min-w-0 flex-1 rounded-lg border bg-card px-3 py-2 text-[14px] text-ink outline-none transition-colors duration-200 placeholder:text-[#9ca3af] focus:border-primary ${
-                              linkError ? "border-[#b91c1c]" : "border-card-border"
+                            className={`min-w-0 flex-1 rounded-xl border bg-card px-3 py-2 text-[14px] text-ink outline-none transition-colors duration-200 placeholder:text-[#9ca3af] focus:border-primary ${
+                              linkError ? "border-late" : "border-card-border"
                             }`}
                           />
                           <div className="flex gap-2">
                             <button
                               type="submit"
-                              className="rounded-lg bg-primary px-3.5 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
+                              className="rounded-xl bg-primary px-3.5 py-2 text-[14px] font-semibold text-white transition-colors duration-200 hover:bg-primary-hover"
                             >
                               Save and tick
                             </button>
                             <button
                               type="button"
                               onClick={() => setLinkFor(null)}
-                              className="rounded-lg border border-card-border px-3.5 py-2 text-[14px] font-medium text-ink-secondary transition-colors duration-200 hover:text-ink"
+                              className="rounded-xl border border-card-border px-3.5 py-2 text-[14px] font-medium text-ink-secondary transition-colors duration-200 hover:text-ink"
                             >
                               Cancel
                             </button>
                           </div>
                         </div>
                         {linkError && (
-                          <p id={`link-error-${step.id}`} role="alert" className="mt-1.5 text-[13px] text-[#b91c1c]">
+                          <p id={`link-error-${step.id}`} role="alert" className="mt-1.5 text-[13px] text-late">
                             {linkError}
                           </p>
                         )}
