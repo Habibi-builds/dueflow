@@ -21,7 +21,7 @@ Creators get paid deals in DMs, not contracts. "Balance after campaign" with no 
 1. On **Deals**, tap **Try a sample**, then **Analyze deal**.
 2. The review shows the deal from Zest Juice (fee, upfront, balance, deliverables) and highlights the risky lines in the message, like "balance after campaign".
 3. Tap **Negotiate** and pick **Pidgin**. A reply types out, ready to copy or open in WhatsApp.
-4. Tap **Save as new offer**. The deal appears on Deals.
+4. Tap **Save as new offer**. The deal appears on Deals. Open it and tap **Accept deal** when you are happy: WhatsApp opens with your acceptance ready to send, and Deals shows "Deal accepted".
 5. Open **Ajo Circle** (3 days late) and tap **Draft reminder**. The reminder gets firmer the later the payment is.
 6. Go to **Payments**, tap **Try Ajo Circle alert**, then **Match**. Dueflow finds the invoice the bank alert pays.
 7. Tap **Mark as paid**. Ajo Circle moves to Paid and the totals update.
@@ -83,7 +83,7 @@ How the live reminders open:
 | 7 days late | Hello Ajo Circle team, this is a reminder that invoice INV-0005... | Good day Ajo Circle team. Dis na reminder about invoice INV-0005... |
 | 14 days late | Hi Ajo Circle team, this is a final reminder that invoice INV-0005... | Good day Ajo Circle team. Dis na final reminder for invoice INV-0005... |
 
-Mock runs (no AI calls): analyze 6/6, draft 10/10, plan 5/5, payments 26/26, paystack 26/26 (every verify rule, live keys refused, amounts in kobo), plus the reminder-stage and invoice tests. Browser tests at 390px and desktop: 177 checks across 6 suites (including every AI button failing three ways: spinner, plain message, Try again), plus the full judge path end to end, all passing.
+Mock runs (no AI calls): analyze 6/6, draft 10/10, plan 5/5, payments 26/26, paystack 26/26 (every verify rule, live keys refused, amounts in kobo), plus the reminder-stage and invoice tests. Browser tests at 390px and desktop: 180 checks across 6 suites (including every AI button failing three ways: spinner, plain message, Try again), plus the full judge path end to end, all passing.
 
 ## How it was built
 

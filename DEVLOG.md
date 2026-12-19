@@ -443,3 +443,15 @@
 - Reset test fills the browser with a removed sample deal, a paid Ajo Circle with a Paystack reference, a saved draft, a pretend date and view settings, then checks that exactly the 7 deals come back.
 
 **Bugs:** none in the app. One browser test had a fixed due date and failed a day later; it now follows today's date. Google Fonts was unreachable, so the check build used the Inter files already downloaded on this machine.
+
+---
+
+## 19. Accept opens WhatsApp and returns to Deals
+
+**Prompt:** After accepting, open WhatsApp automatically, show an accepted notification and go back to the dashboard.
+
+**Built:** Accept deal now opens WhatsApp in a new tab with the acceptance written (`lib/accept-message.ts`: a plain template in English or Pidgin, or the saved Accept reply; no AI call). It plans the timeline, returns to Deals and shows "Deal accepted" once, with Open WhatsApp and See timeline links (`components/home/AcceptedNotice.tsx`). If the timeline fails, it stays on the deal so Try again is visible. The deal is saved before WhatsApp opens, in case a phone pauses the page.
+
+**Checks:** deal page 34, errors 24, pages 30, payment flow 30, redesign 34, judge path clean at both sizes. WhatsApp was stubbed, so nothing was sent.
+
+**Bugs:** none in the app. The "Lumi card animates" check failed once because the test looked after the 0.4s window; measured directly, the card moved 4 out of 4 times.

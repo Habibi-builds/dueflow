@@ -4,6 +4,7 @@ import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { acceptWhatsAppLink } from "@/lib/accept-message";
 import { formatWhatsApp } from "@/lib/contact";
 import { apiErrorText } from "@/lib/api-error";
 import { formatDay } from "@/lib/dates";
@@ -14,7 +15,7 @@ import { buildInvoice } from "@/lib/invoice";
 import { reminderStage } from "@/lib/reminders";
 import type { PlanStep } from "@/lib/plan-types";
 import { getSampleDeals, type Deal, type DealStatus } from "@/lib/sample-deals";
-import { getDeal, markMoved, upsertDeal } from "@/lib/store";
+import { getDeal, markAccepted, markMoved, upsertDeal } from "@/lib/store";
 import { pill } from "../DealCard";
 import SectionLabel from "../SectionLabel";
 import DraftLabel from "../DraftLabel";
@@ -54,11 +55,13 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
   /** Saves the deal. If the status changed, the board animates the card to its new column. */
   const commit = useCallback((next: Deal, from?: DealStatus) => {
     setDeal(next);
-    setSaveError(upsertDeal(next) ? null : "Your browser blocked saving. Turn off private mode and try again.");
+    const saved = upsertDeal(next);
+    setSaveError(saved ? null : "Your browser blocked saving. Turn off private mode and try again.");
     if (from && from !== next.status) {
       markMoved(next.id, from);
       setMovedTo(next.status);
     }
+    return saved;
   }, []);
 
   const risks = useMemo(() => (deal ? dealRisks(deal) : []), [deal]);
@@ -120,13 +123,25 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
     }
   }
 
+  /** Opens WhatsApp with the acceptance ready, plans the timeline, then goes back to Deals. */
   async function accept() {
     if (!deal || planning) return;
     setPlanning(true);
+    const accepted: Deal = { ...deal, status: "active", acceptedOn: today };
+    // Saved first: on a phone, WhatsApp takes over the screen and this page may be paused.
+    upsertDeal(accepted);
+    const whatsapp = acceptWhatsAppLink(deal);
+    // Must happen on the tap itself, or the browser blocks it.
+    const chat = window.open(whatsapp, "_blank");
+    if (chat) chat.opener = null;
     const plan = await fetchPlan(deal);
     setPlanning(false);
     // The deal is accepted even if the timeline failed; it can be made again below.
-    commit({ ...deal, status: "active", acceptedOn: today, plan: plan ?? undefined }, deal.status);
+    const saved = commit({ ...accepted, plan: plan ?? undefined }, deal.status);
+    // Stay here if something needs fixing, so the error and Try again are visible.
+    if (!plan || !saved) return;
+    markAccepted({ id: deal.id, brand: deal.brand, whatsapp });
+    router.push("/");
   }
 
   async function retryPlan() {
@@ -242,7 +257,7 @@ export default function DealDetail({ id, today, sampleDay }: { id: string; today
                 <>
                   <p className="text-[15px] font-semibold text-ink">Happy with the terms?</p>
                   <p className="mt-1 text-[14px] text-ink-secondary">
-                    Accept and Dueflow plans your timeline from the deadline. Or ask the brand to fix something first.
+                    Accept and Dueflow plans your timeline and opens WhatsApp with your reply ready to send. Or ask the brand to fix something first.
                   </p>
                   <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                     <button type="button" onClick={accept} disabled={planning} className={PRIMARY_BTN}>

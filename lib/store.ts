@@ -11,6 +11,7 @@ const DEALS_KEY = "dueflow.deals.v1";
 const REVIEW_KEY = "dueflow.review.v1";
 const JUST_ADDED_KEY = "dueflow.justAdded.v1";
 const MOVED_KEY = "dueflow.moved.v1";
+const ACCEPTED_KEY = "dueflow.accepted.v1";
 
 function read<T>(storage: () => Storage, key: string): T | null {
   try {
@@ -105,6 +106,19 @@ export function takeJustAdded(): string | null {
   const id = read<string>(session, JUST_ADDED_KEY);
   remove(session, JUST_ADDED_KEY);
   return id;
+}
+
+/** A deal that was just accepted, so the Deals page can say so once. */
+export type AcceptedNote = { id: string; brand: string; whatsapp: string };
+
+export function markAccepted(note: AcceptedNote) {
+  write(session, ACCEPTED_KEY, note);
+}
+
+export function takeAccepted(): AcceptedNote | null {
+  const note = read<AcceptedNote>(session, ACCEPTED_KEY);
+  remove(session, ACCEPTED_KEY);
+  return note && typeof note.id === "string" && typeof note.whatsapp === "string" ? note : null;
 }
 
 // ---- Analysis waiting for review ----
