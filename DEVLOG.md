@@ -422,3 +422,24 @@
 - Mock tests: analyze 6/6, draft 10/10, plan 5/5, payments 26/26, reminders, invoice, Paystack 25/25.
 
 **Bugs:** my first cleanup script removed the worktree from git but didn't stop the server holding the folder; see Cleanup above.
+
+---
+
+## 18. Small, clean demo set
+
+**Prompt:** Replace the sample data with 3 live deals and 4 paid jobs. Data only, no UI or logic changes. "Reset demo data" must return the app to exactly this set.
+
+**Built:**
+- `lib/sample-deals.ts`: Kola Kitchen (new offer, ₦150,000, 2 risks), Lumi Hair (active, ₦90,000, 2 of 5 steps done, next step due in 2 days), Ajo Circle (invoiced, ₦120,000, 3 days late), and 4 paid jobs: Zobo Republic ₦40,000, Naija Fit Club ₦120,000 (two halves), Tasty Bites ₦60,000, Glow Lab ₦150,000. All other samples are gone. Zest Juice stays as the "Try a sample" message.
+- `lib/invoice.ts`: sample invoice numbers reordered. Paid jobs are INV-0001 to INV-0004 and Ajo Circle is still INV-0005.
+- Ajo Circle's email moved from `.example` to `.example.com`, which is the address Paystack was already being sent.
+- Reset needed no code change: it already removes every `dueflow.` key and the pretend-date cookie. There is no saved "dismissed cards" data in the app.
+
+**Totals:** owed ₦210,000, overdue ₦120,000, paid this month ₦150,000. Invoices page: paid ₦370,000.
+
+**Checks:**
+- Mock tests: analyze 6/6, draft 10/10, plan 5/5, payments 26/26, reminders, invoice, Paystack 26/26. The invoice test now pins the sample set, its totals, invoice numbers and contacts.
+- Browser: redesign 34, deal page 31, payment flow 30, pages 30, Paystack 28, errors 24. Judge path clean at desktop and 390px, 0 console errors.
+- Reset test fills the browser with a removed sample deal, a paid Ajo Circle with a Paystack reference, a saved draft, a pretend date and view settings, then checks that exactly the 7 deals come back.
+
+**Bugs:** none in the app. One browser test had a fixed due date and failed a day later; it now follows today's date. Google Fonts was unreachable, so the check build used the Inter files already downloaded on this machine.

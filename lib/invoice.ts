@@ -8,7 +8,7 @@ export const SAMPLE_PROFILE = { name: "Tobi Adeyemi", bank: "Sample Bank", accou
 // Sample numbers are fixed. Saved deals use a deterministic ID-derived number,
 // independent of localStorage order, reloads or other browsers.
 export function invoiceNumber(id: string): string {
-  const sampleIds = ["bloom-skincare", "glow-lab", "pocket-plan", "kwara-kicks", "ajo-circle", "tasty-bites-ilorin", ...PAST_JOB_IDS];
+  const sampleIds = [...PAST_JOB_IDS, "ajo-circle", "lumi-hair", "kola-kitchen"];
   const index = sampleIds.indexOf(id);
   if (index >= 0) return `INV-${String(index + 1).padStart(4, "0")}`;
   let hash = BigInt("14695981039346656037");

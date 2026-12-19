@@ -6,7 +6,7 @@ Run `AI_MOCK=true npm run dev -- -p 3200` from this branch. This worktree used N
 
 | Sample | URL | Expected |
 | --- | --- | --- |
-| Pocket Plan | http://localhost:3200/deals/pocket-plan/invoice | INV-0003; whole job with YouTube integration and 2 reels; total NGN 200,000; received NGN 100,000; balance NGN 100,000; due 7 days after issue. |
+| Lumi Hair | http://localhost:3200/deals/lumi-hair/invoice | INV-0006; whole job with 2 reels; total and balance NGN 90,000; due 7 days after issue. |
 | Ajo Circle | http://localhost:3200/deals/ajo-circle/invoice | INV-0005; 2 reels and 3 stories; balance NGN 120,000; explicit due date 3 days before today; Overdue pill. |
 
 For each URL: inspect at desktop width, then 390px width for wrapping and horizontal overflow; use Download PDF and inspect an A4 print preview for a white invoice only, no sidebar or buttons. Copy invoice text and compare totals. Refresh to check stable numbers. Test a missing ID and a browser-saved deal too.

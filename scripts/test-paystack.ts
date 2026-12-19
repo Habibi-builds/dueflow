@@ -64,11 +64,12 @@ async function main() {
   // ---- Helpers ----
   const r = makeReference("INV-0005");
   row("helper", "reference = invoice + suffix", /^INV-0005-[a-z0-9]{6}$/.test(r) && r !== makeReference("INV-0005"), r);
+  row("helper", ".example email becomes .example.com", payerEmail({ brand: "X", brandEmail: "hi@x.example" }) === "hi@x.example.com", payerEmail({ brand: "X", brandEmail: "hi@x.example" }));
   row("helper", "brand email used", payerEmail(ajo) === "team@ajocircle.example.com", payerEmail(ajo));
   row("helper", "placeholder email", payerEmail({ brand: "Glow Lab & Co", brandEmail: null }) === "billing@glowlabco.example.com", payerEmail({ brand: "Glow Lab & Co", brandEmail: null }));
   const due = balanceKobo(ajo);
   row("helper", "Ajo balance ₦120,000 = 12,000,000 kobo", due?.kobo === 12_000_000 && due.invoiceNumber === "INV-0005", JSON.stringify(due));
-  row("helper", "paid deal: nothing to pay", balanceKobo(deals.find((d) => d.id === "tasty-bites-ilorin")!) === null, "null");
+  row("helper", "paid deal: nothing to pay", balanceKobo(deals.find((d) => d.id === "tasty-bites")!) === null, "null");
 
   if (!LIVE) {
     // ---- Routes with fetch stubbed ----
@@ -90,7 +91,7 @@ async function main() {
     row("init", "sends balance in kobo, NGN, callback", res.status === 200 && s.body.amount === 12_000_000 && s.body.currency === "NGN" && s.body.callback_url === "http://localhost:3123/pay/return" && s.body.email === "team@ajocircle.example.com", JSON.stringify({ amount: s.body.amount, callback: s.body.callback_url }));
     row("init", "expected amount kept in metadata", (s.body.metadata as Record<string, unknown>)?.expected_kobo === 12_000_000 && (s.body.metadata as Record<string, unknown>)?.deal_id === "ajo-circle", JSON.stringify(s.body.metadata));
     row("init", "returns url + reference", data.authorizationUrl === "https://checkout.paystack.com/fake" && /^INV-0005-/.test(data.reference) && data.amount === 120000, data.reference);
-    const bad = await initPOST(new NextRequest("http://localhost:3123/api/paystack/init", { method: "POST", body: JSON.stringify({ dealId: "tasty-bites-ilorin", deal: deals.find((d) => d.id === "tasty-bites-ilorin") }) }));
+    const bad = await initPOST(new NextRequest("http://localhost:3123/api/paystack/init", { method: "POST", body: JSON.stringify({ dealId: "tasty-bites", deal: deals.find((d) => d.id === "tasty-bites") }) }));
     row("init", "paid deal refused", bad.status === 400, `${bad.status}`);
     const mismatch = await initPOST(new NextRequest("http://localhost:3123/api/paystack/init", { method: "POST", body: JSON.stringify({ dealId: "other", deal: ajo }) }));
     row("init", "dealId must match the deal", mismatch.status === 400, `${mismatch.status}`);

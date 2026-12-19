@@ -83,7 +83,7 @@ How the live reminders open:
 | 7 days late | Hello Ajo Circle team, this is a reminder that invoice INV-0005... | Good day Ajo Circle team. Dis na reminder about invoice INV-0005... |
 | 14 days late | Hi Ajo Circle team, this is a final reminder that invoice INV-0005... | Good day Ajo Circle team. Dis na final reminder for invoice INV-0005... |
 
-Mock runs (no AI calls): analyze 6/6, draft 10/10, plan 5/5, payments 26/26, paystack 25/25 (every verify rule, live keys refused, amounts in kobo), plus the reminder-stage and invoice tests. Browser tests at 390px and desktop: 173 checks across 6 suites (including every AI button failing three ways: spinner, plain message, Try again), plus the full judge path end to end, all passing.
+Mock runs (no AI calls): analyze 6/6, draft 10/10, plan 5/5, payments 26/26, paystack 26/26 (every verify rule, live keys refused, amounts in kobo), plus the reminder-stage and invoice tests. Browser tests at 390px and desktop: 177 checks across 6 suites (including every AI button failing three ways: spinner, plain message, Try again), plus the full judge path end to end, all passing.
 
 ## How it was built
 
@@ -158,8 +158,8 @@ Never commit `.env.local`. Only `.env.example` belongs in git.
 
 ## Limits
 
-- **Sample data only.** Every brand, number and email is made up (0800 numbers, `.example` emails).
-- **Saved in your browser.** Deals you add live in localStorage. Settings has "Reset demo data".
+- **Sample data only.** Every brand, number and email is made up (0800 numbers, `.example.com` emails). The demo set is 7 deals: Kola Kitchen (new offer), Lumi Hair (active), Ajo Circle (3 days late) and 4 paid jobs from the last 3 months.
+- **Saved in your browser.** Deals you add live in localStorage. "Reset demo data" in Settings clears everything Dueflow saved and returns to the demo set.
 - **No login.** One demo creator.
 - **Paystack is test mode only.** Live keys are refused. Because deals are saved in the browser, a payment confirms on the device that made the link.
 - **Not legal advice.** Risk flags are things worth clarifying before you accept. AI can make mistakes, so check before you send.

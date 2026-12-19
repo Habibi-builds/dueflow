@@ -26,7 +26,7 @@ async function main() {
   const invoice = { number: "INV-0005", brand: "Ajo Circle", balance: 120000, dueOn: "2026-12-15" };
   const open = [
     { id: "ajo-circle", ...invoice },
-    { id: "kwara-kicks", number: "INV-0004", brand: "Kwara Kicks", balance: 90000 },
+    { id: "lumi-hair", number: "INV-0006", brand: "Lumi Hair", balance: 90000 },
   ];
   const rows: string[][] = [];
   let failed = 0;

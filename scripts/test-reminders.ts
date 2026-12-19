@@ -22,7 +22,7 @@ async function main() {
   process.env.AI_MOCK = "true";
   try {
     const today = "2026-12-18";
-    const ajo = getSampleDeals(today)[4];
+    const ajo = getSampleDeals(today).find(d => d.id === "ajo-circle")!;
     const invoice = buildInvoice(ajo, ajo.invoicedOn);
     const boundaries = [[-3, null], [-2, "upcoming"], [-1, "upcoming"], [0, "due_today"], [1, null], [2, null], [3, "late_3"], [6, "late_3"], [7, "late_7"], [13, "late_7"], [14, "late_14"], [30, "late_14"]] as const;
     for (const [offset, expected] of boundaries) assert.equal(reminderStage(ajo, invoice, addDays(invoice.dueOn, offset)), expected, `due offset ${offset}`);
@@ -54,7 +54,7 @@ async function main() {
     assert.equal(loadUserDeals()[0].payments.length, 1);
     markDealPaid(ajo, today);
     assert.equal(loadUserDeals()[0].payments.length, 1, "repeat click must not duplicate receipts");
-    const partial = { ...getSampleDeals(today)[2], status: "invoiced" as const };
+    const partial = { ...getSampleDeals(today).find(d => d.id === "lumi-hair")!, fee: 200000, payments: [{ amount: 100000, on: today }], status: "invoiced" as const };
     const partialPaid = markDealPaid(partial, today)!;
     assert.equal(partialPaid.payments.reduce((sum, p) => sum + p.amount, 0), 200000);
     Object.defineProperty(globalThis, "window", { configurable: true, get() { throw new Error("Storage blocked"); } });
